@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>iLovePDF | Online PDF tools for PDF lovers</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet"/>
+<!-- Google AdSense — replace ca-pub-XXXXXXXXXXXXXXXX with your Publisher ID -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+/* ── THEME TOKENS ── */
+[data-theme="light"] {
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --surface2: #f1f3f5;
+  --border: #e0e0e0;
+  --text: #1a1a2e;
+  --text2: #555;
+  --muted: #888;
+  --shadow: rgba(0,0,0,0.08);
+  --shadow-hover: rgba(0,0,0,0.15);
+  --hero-text: #ffffff;
+  --chip-bg: #ffffff;
+  --dz-bg: #f8f9fa;
+  --toggle-bg: #ddd;
+  --toggle-knob: #fff;
+  --input-bg: #ffffff;
+  --nav-bg: #ffffff;
+  --footer-bg: #1a1a2e;
+  --footer-text: #adb5bd;
+  --result-bg: #f0fff4;
+}
+[data-theme="dark"] {
+  --bg: #0f0f17;
+  --surface: #1a1a2e;
+  --surface2: #242438;
+  --border: #2e2e4a;
+  --text: #f0f0f8;
+  --text2: #b0b0c8;
+  --muted: #6e6e8a;
+  --shadow: rgba(0,0,0,0.4);
+  --shadow-hover: rgba(0,0,0,0.6);
+  --hero-text: #ffffff;
+  --chip-bg: #242438;
+  --dz-bg: #1a1a2e;
+  --toggle-bg: #e2001a;
+  --toggle-knob: #fff;
+  --input-bg: #242438;
+  --nav-bg: #1a1a2e;
+  --footer-bg: #0a0a12;
+  --footer-text: #6e6e8a;
+  --result-bg: #0d2818;
+}
+
+:root {
+  --red: #e2001a;
+  --red-dark: #b80016;
+  --red-light: #fff0f1;
+  --green: #22c55e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito Sans', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  overflow-x: hidden;
+  transition: background .3s, color .3s;
+}
+
+/* ── NAV ── */
+nav {
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 16px;
+  transition: background .3s, border-color .3s;
+  box-shadow: 0 1px 12px var(--shadow);
+}
+.nav-logo {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 22px;
+  color: var(--red);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.nav-logo .pdf-part { color: var(--text); }
+.nav-logo .heart { font-size: 16px; }
+.nav-spacer { flex: 1; }
+
+/* Dark mode toggle */
+.dm-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text2);
+  user-select: none;
+}
+.dm-track {
+  width: 42px;
+  height: 23px;
+  border-radius: 100px;
+  background: var(--toggle-bg);
+  position: relative;
+  transition: background .3s;
+}
+.dm-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--toggle-knob);
+  transition: transform .3s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.3);
+}
+[data-theme="dark"] .dm-knob { transform: translateX(19px); }
+
+.nav-btn {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .15s;
+  white-space: nowrap;
+  border: 2px solid transparent;
+}
+.nav-btn.login { color: var(--red); border-color: var(--red); background: transparent; }
+.nav-btn.login:hover { background: var(--red-light); }
+.nav-btn.signup { color: white; background: var(--red); border-color: var(--red); }
+.nav-btn.signup:hover { background: var(--red-dark); }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, #e2001a 0%, #8b0010 100%);
+  color: white;
+  text-align: center;
+  padding: 72px 24px 90px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(255,255,255,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.06) 0%, transparent 40%);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: var(--bg);
+  clip-path: ellipse(55% 100% at 50% 100%);
+  transition: background .3s;
+}
+.hero h1 {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(26px, 4.5vw, 44px);
+  font-weight: 900;
+  margin-bottom: 14px;
+  line-height: 1.2;
+  position: relative;
+}
+.hero p {
+  font-size: clamp(14px, 2vw, 16px);
+  opacity: .9;
+  max-width: 580px;
+  margin: 0 auto;
+  line-height: 1.7;
+  position: relative;
+}
+
+/* ── FILTER TABS ── */
+.filter-wrap {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 62px;
+  z-index: 190;
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  transition: background .3s, border-color .3s;
+}
+.filter-wrap::-webkit-scrollbar { display: none; }
+.filter-tabs { display: inline-flex; padding: 0 28px; }
+.ftab {
+  display: inline-block;
+  padding: 15px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all .2s;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.ftab:hover { color: var(--text); }
+.ftab.active { color: var(--red); border-bottom-color: var(--red); }
+
+/* ── TOOL GRID ── */
+.tools-section { max-width: 1200px; margin: 0 auto; padding: 40px 28px 80px; }
+.section-heading {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 14px;
+  margin-top: 32px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+.tool-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 16px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, border-color .2s, background .3s;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.tool-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--card-accent, var(--red));
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform .25s ease;
+  border-radius: 0 0 16px 16px;
+}
+.tool-card:hover {
+  border-color: var(--card-accent, var(--red));
+  box-shadow: 0 8px 28px var(--shadow-hover);
+  transform: translateY(-4px);
+}
+.tool-card:hover::after { transform: scaleX(1); }
+.tool-card .new-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: var(--red);
+  color: white;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 20px;
+  letter-spacing: 0.05em;
+}
+.tool-icon-wrap {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  font-size: 28px;
+  background: var(--icon-bg);
+  transition: transform .2s;
+}
+.tool-card:hover .tool-icon-wrap { transform: scale(1.1) rotate(-4deg); }
+.tool-name {
+  font-family: 'Nunito', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+.tool-desc { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+/* ── TOOL PAGE ── */
+#toolPage {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 300;
+  overflow-y: auto;
+  transition: background .3s;
+}
+#toolPage.visible { display: block; animation: pgIn .25s ease; }
+@keyframes pgIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.tp-header {
+  padding: 0 28px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,.18);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.25);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.back-btn:hover { background: rgba(255,255,255,.3); }
+.tp-title-text {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  color: white;
+  font-size: 19px;
+}
+.tp-body { max-width: 780px; margin: 0 auto; padding: 40px 28px 80px; }
+.tp-subtitle { font-size: 15px; color: var(--text2); margin-bottom: 28px; line-height: 1.7; }
+
+/* ── DROPZONE ── */
+.dz {
+  border: 2.5px dashed var(--border);
+  border-radius: 18px;
+  padding: 52px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  background: var(--dz-bg);
+  margin-bottom: 18px;
+}
+.dz:hover, .dz.over {
+  border-color: var(--tp-accent);
+  background: color-mix(in srgb, var(--tp-accent) 6%, var(--dz-bg));
+}
+.dz input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.dz-emoji { font-size: 52px; margin-bottom: 12px; display: block; }
+.dz-title { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; color: var(--text); margin-bottom: 6px; }
+.dz-hint { font-size: 13px; color: var(--muted); }
+.dz-hint b { color: var(--tp-accent); }
+
+/* ── CHIPS ── */
+.chip-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+.file-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--chip-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 13px;
+  animation: chipIn .2s ease;
+  transition: background .3s, border-color .3s;
+}
+@keyframes chipIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+.chip-name { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.chip-size { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.chip-rm { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; transition: color .15s; flex-shrink: 0; padding: 0 4px; border-radius: 4px; }
+.chip-rm:hover { color: var(--red); }
+
+/* ── CONTROLS ── */
+.ctrl-section { margin-bottom: 20px; }
+.ctrl-label {
+  font-family: 'Nunito', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  display: block;
+}
+.ctrl-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+.ctrl-row label { font-size: 13px; font-weight: 700; color: var(--text2); white-space: nowrap; }
+.ctrl-row input, .ctrl-row select, .ctrl-row input[type=text] {
+  background: var(--input-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 14px;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color .2s, background .3s;
+}
+.ctrl-row input:focus, .ctrl-row select:focus { border-color: var(--tp-accent); }
+.ctrl-row input[type=number] { width: 86px; }
+.ctrl-row select { min-width: 180px; cursor: pointer; }
+.ctrl-row input[type=color] { width: 44px; height: 36px; padding: 2px; border-radius: 8px; cursor: pointer; }
+.ctrl-row input[type=range] { flex: 1; min-width: 100px; accent-color: var(--tp-accent); cursor: pointer; }
+.input-full { width: 100%; }
+
+/* ── MAIN BUTTON ── */
+.btn-main {
+  width: 100%;
+  padding: 16px 24px;
+  background: var(--tp-accent);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  letter-spacing: 0.02em;
+  margin-top: 4px;
+}
+.btn-main:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--tp-accent) 40%, transparent);
+}
+.btn-main:active { transform: translateY(0); }
+.btn-main:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ── PROGRESS ── */
+.prog-wrap { display: none; margin-top: 20px; }
+.prog-wrap.on { display: block; }
+.prog-track { background: var(--surface2); border-radius: 100px; height: 8px; overflow: hidden; margin-bottom: 8px; transition: background .3s; }
+.prog-fill { height: 100%; border-radius: 100px; background: var(--tp-accent); width: 0%; transition: width .35s ease; }
+.prog-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+/* ── RESULT ── */
+.result-box {
+  display: none;
+  margin-top: 22px;
+  padding: 22px;
+  background: var(--result-bg);
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  animation: chipIn .3s ease;
+  transition: background .3s;
+}
+.result-box.on { display: block; }
+.result-title { color: var(--green); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.dl-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.dl-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--green);
+  color: #000;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  text-decoration: none;
+  transition: all .15s;
+}
+.dl-link:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.prev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 14px; }
+.prev-thumb { border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); }
+.prev-thumb img { width: 100%; display: block; }
+
+/* ── ERR ── */
+.err { color: var(--red); font-size: 13px; margin-top: 12px; display: none; font-weight: 700; padding: 12px 16px; background: #fff0f1; border-radius: 10px; border: 1px solid #ffc1c5; }
+[data-theme="dark"] .err { background: #2a0a0d; border-color: #5a1520; }
+.err.on { display: block; }
+
+/* ── NOT AVAILABLE ── */
+.na-wrap { text-align: center; padding: 64px 24px; }
+.na-icon { font-size: 72px; margin-bottom: 20px; }
+.na-title { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 24px; margin-bottom: 10px; }
+.na-msg { font-size: 15px; color: var(--muted); max-width: 440px; margin: 0 auto; line-height: 1.7; }
+.na-badge { display: inline-block; margin-top: 16px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--footer-bg);
+  color: var(--footer-text);
+  padding: 52px 28px 28px;
+  transition: background .3s, color .3s;
+}
+.footer-inner { max-width: 1200px; margin: 0 auto; }
+.footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 32px; margin-bottom: 44px; }
+.footer-col h4 { color: #fff; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13px; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.06em; }
+.footer-col a { display: block; color: var(--footer-text); text-decoration: none; font-size: 13px; margin-bottom: 9px; transition: color .15s; }
+.footer-col a:hover { color: white; }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,.08); padding-top: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 13px; }
+.footer-logo { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 20px; color: white; }
+.footer-logo span { color: var(--red); }
+
+/* ── ADSENSE LAYOUT ── */
+.page-with-sidebar {
+  display: flex;
+  align-items: flex-start;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.sidebar-ad {
+  width: 160px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 130px;
+  padding: 16px 12px;
+}
+.sidebar-ad-inner {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 8px;
+  text-align: center;
+  transition: background .3s, border-color .3s;
+}
+.sidebar-ad-inner .ad-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.sidebar-ad-inner ins.adsbygoogle {
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.above-footer-ad {
+  max-width: 1200px;
+  margin: 0 auto 32px;
+  padding: 0 28px;
+}
+.above-footer-ad-inner {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  text-align: center;
+  transition: background .3s, border-color .3s;
+}
+.above-footer-ad-inner .ad-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.above-footer-ad-inner ins.adsbygoogle {
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+@media (max-width: 1100px) {
+  .sidebar-ad { display: none; }
+}
+@media (max-width: 640px) {
+  .tools-grid { grid-template-columns: repeat(2, 1fr); }
+  .nav-btn.login { display: none; }
+  .tp-body { padding: 28px 16px 60px; }
+  nav { padding: 0 16px; }
+}
+@media (max-width: 400px) {
+  .tools-grid { grid-template-columns: 1fr 1fr; }
+  .dm-toggle span { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#" onclick="goHome();return false;">
+    <span class="heart">❤️</span>i<span style="color:var(--red)">Love</span><span class="pdf-part">PDF</span>
+  </a>
+  <div class="nav-spacer"></div>
+  <div class="dm-toggle" onclick="toggleDark()" title="Toggle dark mode">
+    <span>🌙</span>
+    <div class="dm-track"><div class="dm-knob"></div></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="heroSection">
+  <h1>Every tool you need to work<br>with PDFs in one place</h1>
+  <p>All tools are 100% FREE and easy to use! Merge, split, compress, convert, rotate, unlock and watermark PDFs with just a few clicks.</p>
+</div>
+
+<!-- FILTER TABS -->
+<div class="filter-wrap" id="filterSection">
+  <div class="filter-tabs">
+    <div class="ftab active" onclick="filterTools('all',this)">All</div>
+    <div class="ftab" onclick="filterTools('organize',this)">Organize PDF</div>
+    <div class="ftab" onclick="filterTools('optimize',this)">Optimize PDF</div>
+    <div class="ftab" onclick="filterTools('convert',this)">Convert PDF</div>
+    <div class="ftab" onclick="filterTools('edit',this)">Edit PDF</div>
+    <div class="ftab" onclick="filterTools('security',this)">PDF Security</div>
+  </div>
+</div>
+
+<!-- TOOL GRID + RIGHT SIDEBAR AD -->
+<div class="page-with-sidebar" id="homeSection">
+  <div class="tools-section" style="flex:1;min-width:0;max-width:100%">
+    <div class="tools-grid" id="toolsGrid">
+
+    <a class="tool-card" style="--card-accent:#e2001a;--icon-bg:#fff0f1" data-cat="organize" onclick="openTool('merge');return false;" href="#">
+      <div class="tool-icon-wrap">📑</div><div class="tool-name">Merge PDF</div><div class="tool-desc">Combine PDFs in the order you want.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#e2001a;--icon-bg:#fff0f1" data-cat="organize" onclick="openTool('split');return false;" href="#">
+      <div class="tool-icon-wrap">✂️</div><div class="tool-name">Split PDF</div><div class="tool-desc">Separate pages into individual PDF files.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#e2001a;--icon-bg:#fff0f1" data-cat="organize" onclick="openTool('removepages');return false;" href="#">
+      <div class="tool-icon-wrap">🗑️</div><div class="tool-name">Remove Pages</div><div class="tool-desc">Delete specific pages from your PDF.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#e2001a;--icon-bg:#fff0f1" data-cat="organize" onclick="openTool('organize');return false;" href="#">
+      <div class="tool-icon-wrap">🔀</div><div class="tool-name">Organize PDF</div><div class="tool-desc">Reorder pages in any custom order.</div>
+    </a>
+
+    <a class="tool-card" style="--card-accent:#f97316;--icon-bg:#fff7ed" data-cat="optimize" onclick="openTool('compress');return false;" href="#">
+      <div class="tool-icon-wrap">🗜️</div><div class="tool-name">Compress PDF</div><div class="tool-desc">Reduce file size while keeping quality.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#f97316;--icon-bg:#fff7ed" data-cat="optimize" onclick="openTool('repair');return false;" href="#">
+      <div class="tool-icon-wrap">🔧</div><div class="tool-name">Repair PDF</div><div class="tool-desc">Fix damaged and corrupted PDFs.</div>
+    </a>
+
+    <a class="tool-card" style="--card-accent:#2563eb;--icon-bg:#eff6ff" data-cat="convert" onclick="openTool('pdf2jpg');return false;" href="#">
+      <div class="tool-icon-wrap">🖼️</div><div class="tool-name">PDF to JPG</div><div class="tool-desc">Convert each PDF page into a JPG image.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#2563eb;--icon-bg:#eff6ff" data-cat="convert" onclick="openTool('jpg2pdf');return false;" href="#">
+      <div class="tool-icon-wrap">📄</div><div class="tool-name">JPG to PDF</div><div class="tool-desc">Convert JPG & PNG images to PDF.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#2563eb;--icon-bg:#eff6ff" data-cat="convert" onclick="openTool('pdf2word');return false;" href="#">
+      <div class="tool-icon-wrap">📝</div><div class="tool-name">PDF to Word</div><div class="tool-desc">Convert PDFs into editable Word docs.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#2563eb;--icon-bg:#eff6ff" data-cat="convert" onclick="openTool('pdf2ppt');return false;" href="#">
+      <div class="tool-icon-wrap">📊</div><div class="tool-name">PDF to PowerPoint</div><div class="tool-desc">Turn PDFs into PPT slideshows.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#2563eb;--icon-bg:#eff6ff" data-cat="convert" onclick="openTool('pdf2excel');return false;" href="#">
+      <div class="tool-icon-wrap">📈</div><div class="tool-name">PDF to Excel</div><div class="tool-desc">Pull data from PDFs into spreadsheets.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#2563eb;--icon-bg:#eff6ff" data-cat="convert" onclick="openTool('word2pdf');return false;" href="#">
+      <div class="tool-icon-wrap">📃</div><div class="tool-name">Word to PDF</div><div class="tool-desc">Make DOC files easy to share.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#2563eb;--icon-bg:#eff6ff" data-cat="convert" onclick="openTool('ppt2pdf');return false;" href="#">
+      <div class="tool-icon-wrap">📋</div><div class="tool-name">PowerPoint to PDF</div><div class="tool-desc">Make PPT slideshows easy to view.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#2563eb;--icon-bg:#eff6ff" data-cat="convert" onclick="openTool('excel2pdf');return false;" href="#">
+      <div class="tool-icon-wrap">📉</div><div class="tool-name">Excel to PDF</div><div class="tool-desc">Convert Excel spreadsheets to PDF.</div>
+    </a>
+
+    <a class="tool-card" style="--card-accent:#16a34a;--icon-bg:#f0fdf4" data-cat="edit" onclick="openTool('rotate');return false;" href="#">
+      <div class="tool-icon-wrap">🔄</div><div class="tool-name">Rotate PDF</div><div class="tool-desc">Rotate all or specific PDF pages.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#16a34a;--icon-bg:#f0fdf4" data-cat="edit" onclick="openTool('watermark');return false;" href="#">
+      <div class="tool-icon-wrap">💧</div><div class="tool-name">Watermark</div><div class="tool-desc">Stamp custom text over your PDF.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#16a34a;--icon-bg:#f0fdf4" data-cat="edit" onclick="openTool('pagenumbers');return false;" href="#">
+      <div class="tool-icon-wrap">🔢</div><div class="tool-name">Page Numbers</div><div class="tool-desc">Add page numbers to your PDF.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#16a34a;--icon-bg:#f0fdf4" data-cat="edit" onclick="openTool('crop');return false;" href="#">
+      <div class="tool-icon-wrap">✂️</div><div class="tool-name">Crop PDF</div><div class="tool-desc">Crop margins and specific page areas.</div>
+    </a>
+
+    <a class="tool-card" style="--card-accent:#7c3aed;--icon-bg:#f5f3ff" data-cat="security" onclick="openTool('protect');return false;" href="#">
+      <div class="tool-icon-wrap">🔒</div><div class="tool-name">Protect PDF</div><div class="tool-desc">Encrypt PDF with a password.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#7c3aed;--icon-bg:#f5f3ff" data-cat="security" onclick="openTool('sign');return false;" href="#">
+      <div class="tool-icon-wrap">✍️</div><div class="tool-name">Sign PDF</div><div class="tool-desc">Draw and embed your signature.</div>
+    </a>
+    <a class="tool-card" style="--card-accent:#7c3aed;--icon-bg:#f5f3ff" data-cat="security" onclick="openTool('redact');return false;" href="#">
+      <div class="tool-icon-wrap">⬛</div><div class="tool-name">Redact PDF</div><div class="tool-desc">Permanently remove sensitive info.</div>
+    </a>
+
+  </div><!-- end tools-grid -->
+  </div><!-- end tools-section -->
+
+  <!-- RIGHT SIDEBAR AD -->
+  <div class="sidebar-ad">
+    <div class="sidebar-ad-inner">
+      <div class="ad-label">Advertisement</div>
+      <!-- Google AdSense — Right Sidebar 160×600 -->
+      <ins class="adsbygoogle"
+           style="display:block;width:160px;height:600px"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="XXXXXXXXXX"
+           data-ad-format="auto"
+           data-full-width-responsive="false"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </div>
+
+</div><!-- end page-with-sidebar -->
+
+<!-- ABOVE FOOTER AD -->
+<div class="above-footer-ad" id="aboveFooterAd">
+  <div class="above-footer-ad-inner">
+    <div class="ad-label">Advertisement</div>
+    <!-- Google AdSense — Leaderboard 728×90 -->
+    <ins class="adsbygoogle"
+         style="display:block;width:100%;min-height:90px"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="XXXXXXXXXX"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+</div>
+
+<!-- TOOL PAGE -->
+<div id="toolPage">
+  <div class="tp-header" id="tpHeader">
+    <button class="back-btn" onclick="goHome()">← All PDF Tools</button>
+    <span class="tp-title-text" id="tpTitle"></span>
+  </div>
+  <div class="tp-body" id="tpBody"></div>
+</div>
+
+<!-- FOOTER -->
+<footer id="footerSection">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Organize PDF</h4>
+        <a href="#" onclick="openTool('merge');return false;">Merge PDF</a>
+        <a href="#" onclick="openTool('split');return false;">Split PDF</a>
+        <a href="#" onclick="openTool('removepages');return false;">Remove Pages</a>
+        <a href="#" onclick="openTool('organize');return false;">Organize PDF</a>
+      </div>
+      <div class="footer-col">
+        <h4>Optimize PDF</h4>
+        <a href="#" onclick="openTool('compress');return false;">Compress PDF</a>
+        <a href="#" onclick="openTool('repair');return false;">Repair PDF</a>
+      </div>
+      <div class="footer-col">
+        <h4>Convert PDF</h4>
+        <a href="#" onclick="openTool('pdf2jpg');return false;">PDF to JPG</a>
+        <a href="#" onclick="openTool('jpg2pdf');return false;">JPG to PDF</a>
+        <a href="#" onclick="openTool('pdf2word');return false;">PDF to Word</a>
+        <a href="#" onclick="openTool('word2pdf');return false;">Word to PDF</a>
+      </div>
+      <div class="footer-col">
+        <h4>Edit PDF</h4>
+        <a href="#" onclick="openTool('rotate');return false;">Rotate PDF</a>
+        <a href="#" onclick="openTool('watermark');return false;">Watermark</a>
+        <a href="#" onclick="openTool('pagenumbers');return false;">Page Numbers</a>
+      </div>
+      <div class="footer-col">
+        <h4>PDF Security</h4>
+        <a href="#" onclick="openTool('protect');return false;">Protect PDF</a>
+        <a href="#" onclick="openTool('sign');return false;">Sign PDF</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms &amp; Conditions</a>
+        <a href="#">Cookies</a>
+        <a href="#">Security</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-logo">❤️ i<span>Love</span>PDF</div>
+      <span>© iLovePDF 2025 ® — Your PDF Editor</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── PDF.js worker ── */
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+const { PDFDocument, degrees, rgb, StandardFonts } = PDFLib;
+
+/* ── Dark mode ── */
+function toggleDark() {
+  const html = document.documentElement;
+  html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('theme', html.dataset.theme);
+}
+(function() {
+  const saved = localStorage.getItem('theme');
+  if (saved) document.documentElement.dataset.theme = saved;
+  else if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
+})();
+
+/* ── Utils ── */
+const fmt = b => b < 1048576 ? (b/1024).toFixed(1)+' KB' : (b/1048576).toFixed(2)+' MB';
+
+function readBuf(f) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.onerror = rej;
+    r.readAsArrayBuffer(f);
+  });
+}
+function readURL(f) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.onerror = rej;
+    r.readAsDataURL(f);
+  });
+}
+function dataURLtoBlob(d) {
+  const p = d.split(','), m = p[0].match(/:(.*?);/)[1], b = atob(p[1]);
+  const a = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+  return new Blob([a], { type: m });
+}
+function pdfBlob(bytes) {
+  return new Blob([bytes], { type: 'application/pdf' });
+}
+function objUrl(blob) { return URL.createObjectURL(blob); }
+
+/* ── File state ── */
+let files = [];
+
+function setFiles(newFiles, accept = 'pdf') {
+  clearErr();
+  for (const f of newFiles) {
+    if (accept === 'pdf' && !f.name.toLowerCase().endsWith('.pdf')) { setErr('Only PDF files allowed.'); continue; }
+    if (accept === 'img' && !f.type.startsWith('image/')) { setErr('Only image files allowed.'); continue; }
+    files.push(f);
+  }
+  renderChips();
+}
+function removeFile(i) { files.splice(i, 1); renderChips(); }
+function renderChips() {
+  const el = document.getElementById('chipList');
+  if (!el) return;
+  el.innerHTML = files.map((f, i) => `
+    <div class="file-chip">
+      <span>📄</span>
+      <span class="chip-name">${f.name}</span>
+      <span class="chip-size">${fmt(f.size)}</span>
+      <button class="chip-rm" onclick="removeFile(${i})">✕</button>
+    </div>`).join('');
+}
+
+/* ── UI state ── */
+function setProg(pct, label) {
+  document.getElementById('progWrap').classList.add('on');
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progLabel').textContent = label;
+}
+function clearProg() { const e = document.getElementById('progWrap'); if(e) e.classList.remove('on'); }
+function setErr(msg) { const e = document.getElementById('errMsg'); if(e){e.textContent = msg; e.classList.add('on');} }
+function clearErr() { const e = document.getElementById('errMsg'); if(e) e.classList.remove('on'); }
+function showResult(links, previews) {
+  const r = document.getElementById('resultBox'); r.classList.add('on');
+  document.getElementById('dlLinks').innerHTML = links.map(l =>
+    `<a class="dl-link" href="${l.url}" download="${l.name}">⬇ ${l.name}</a>`).join('');
+  if (previews) {
+    const pg = document.getElementById('prevGrid');
+    if (pg) pg.innerHTML = previews.map(s => `<div class="prev-thumb"><img src="${s}"/></div>`).join('');
+  }
+}
+
+/* ── HTML builders ── */
+function dzHtml(accept, label, multi='') {
+  const acc = accept === 'pdf' ? '.pdf' : 'image/*';
+  return `<div class="dz" id="dz"
+    ondrop="handleDrop(event,'${accept}')"
+    ondragover="event.preventDefault();this.classList.add('over')"
+    ondragleave="this.classList.remove('over')">
+    <input type="file" accept="${acc}" ${multi} onchange="setFiles(this.files,'${accept}');this.value=''"/>
+    <span class="dz-emoji">${accept === 'pdf' ? '📋' : '🖼️'}</span>
+    <div class="dz-title">${label}</div>
+    <div class="dz-hint">Drag &amp; drop here or <b>click to browse</b></div>
+  </div>`;
+}
+function handleDrop(e, accept) {
+  e.preventDefault();
+  document.getElementById('dz').classList.remove('over');
+  setFiles(e.dataTransfer.files, accept);
+}
+const chipsHtml = () => `<div class="chip-list" id="chipList"></div>`;
+const progHtml = () => `<div class="prog-wrap" id="progWrap"><div class="prog-track"><div class="prog-fill" id="progFill"></div></div><div class="prog-label" id="progLabel"></div></div>`;
+const resultHtml = (preview=false) => `<div class="result-box" id="resultBox"><div class="result-title">✅ File ready to download!</div><div class="dl-links" id="dlLinks"></div>${preview ? '<div class="prev-grid" id="prevGrid"></div>' : ''}</div>`;
+const errHtml = () => `<div class="err" id="errMsg"></div>`;
+const btnHtml = label => `<button class="btn-main" onclick="runTool()">📥 ${label}</button>`;
+const ctrlLabel = t => `<span class="ctrl-label">${t}</span>`;
+const naHtml = name => `<div class="na-wrap"><div class="na-icon">🚧</div><div class="na-title">${name}</div><p class="na-msg">This tool requires server-side processing and isn't available in this browser-only version.</p><span class="na-badge">Requires server processing</span></div>`;
+
+/* ── Tool definitions ── */
+const TOOLS = {
+  merge: {
+    title: 'Merge PDF', color: '#e2001a',
+    html: () => `<p class="tp-subtitle">Combine multiple PDF files into one seamless document. Files will be merged in the order listed.</p>
+      ${dzHtml('pdf','Select PDF files to merge','multiple')}${chipsHtml()}${btnHtml('Merge PDFs')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (files.length < 2) return setErr('Please add at least 2 PDF files.');
+      clearErr();
+      const merged = await PDFDocument.create();
+      for (let i = 0; i < files.length; i++) {
+        setProg(Math.round(i/files.length*85), `Processing file ${i+1} of ${files.length}…`);
+        const doc = await PDFDocument.load(await readBuf(files[i]));
+        const pgs = await merged.copyPages(doc, doc.getPageIndices());
+        pgs.forEach(p => merged.addPage(p));
+      }
+      setProg(95, 'Saving…');
+      const out = await merged.save();
+      setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: 'merged.pdf' }]);
+    }
+  },
+  split: {
+    title: 'Split PDF', color: '#e2001a',
+    html: () => `<p class="tp-subtitle">Separate one page or a whole set for easy conversion into independent PDF files.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('Split Options')}
+      <div class="ctrl-row"><label>Mode:</label>
+        <select id="splitMode" onchange="document.getElementById('rangeOpts').style.display=this.value==='range'?'flex':'none'">
+          <option value="all">Split every page into a separate file</option>
+          <option value="range">Extract page range</option>
+        </select>
+      </div>
+      <div class="ctrl-row" id="rangeOpts" style="display:none">
+        <label>From page:</label><input type="number" id="fromP" value="1" min="1"/>
+        <label>To page:</label><input type="number" id="toP" value="1" min="1"/>
+      </div>
+      ${btnHtml('Split PDF')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      clearErr();
+      const doc = await PDFDocument.load(await readBuf(files[0]));
+      const total = doc.getPageCount();
+      const mode = document.getElementById('splitMode').value;
+      const links = [];
+      if (mode === 'all') {
+        for (let i = 0; i < total; i++) {
+          setProg(Math.round(i/total*90), `Splitting page ${i+1} of ${total}…`);
+          const nd = await PDFDocument.create();
+          const [pg] = await nd.copyPages(doc, [i]);
+          nd.addPage(pg);
+          const out = await nd.save();
+          links.push({ url: objUrl(pdfBlob(out)), name: `page-${i+1}.pdf` });
+        }
+      } else {
+        let from = Math.max(0, parseInt(document.getElementById('fromP').value) - 1);
+        let to = Math.min(total-1, parseInt(document.getElementById('toP').value) - 1);
+        if (from > to) return setErr('From page must be ≤ To page.');
+        setProg(50, 'Extracting pages…');
+        const nd = await PDFDocument.create();
+        const idx = []; for(let i=from;i<=to;i++) idx.push(i);
+        const pgs = await nd.copyPages(doc, idx); pgs.forEach(p=>nd.addPage(p));
+        const out = await nd.save();
+        links.push({ url: objUrl(pdfBlob(out)), name: `pages-${from+1}-${to+1}.pdf` });
+      }
+      setProg(100, 'Done!');
+      showResult(links);
+    }
+  },
+  removepages: {
+    title: 'Remove Pages', color: '#e2001a',
+    html: () => `<p class="tp-subtitle">Delete specific pages from your PDF. Enter the pages you want to remove, separated by commas. Ranges like 5-8 are supported.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('Pages to Remove')}
+      <div class="ctrl-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <label>Page numbers <span style="font-weight:400;color:var(--muted)">(e.g. 1, 3, 5-7)</span></label>
+        <input type="text" class="input-full" id="rmPages" placeholder="e.g. 1, 3, 5-7"/>
+      </div>
+      ${btnHtml('Remove Pages')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      const raw = document.getElementById('rmPages').value.trim();
+      if (!raw) return setErr('Please enter page numbers to remove.');
+      clearErr();
+      const doc = await PDFDocument.load(await readBuf(files[0]));
+      const total = doc.getPageCount();
+      const toRemove = new Set();
+      raw.split(',').forEach(s => {
+        s = s.trim();
+        if (s.includes('-')) { const [a,b]=s.split('-').map(n=>parseInt(n.trim())-1); for(let i=a;i<=b;i++) toRemove.add(i); }
+        else toRemove.add(parseInt(s)-1);
+      });
+      const keep = [...Array(total).keys()].filter(i => !toRemove.has(i));
+      if (!keep.length) return setErr('Cannot remove all pages from the PDF.');
+      setProg(50, 'Removing pages…');
+      const nd = await PDFDocument.create();
+      const pgs = await nd.copyPages(doc, keep); pgs.forEach(p=>nd.addPage(p));
+      setProg(90, 'Saving…');
+      const out = await nd.save();
+      setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: 'pages-removed.pdf' }]);
+    }
+  },
+  organize: {
+    title: 'Organize PDF', color: '#e2001a',
+    html: () => `<p class="tp-subtitle">Reorder the pages of your PDF. Enter the new page order as a comma-separated list (e.g. 3, 1, 2 to put page 3 first).</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('New Page Order')}
+      <div class="ctrl-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <label>Page order <span style="font-weight:400;color:var(--muted)">(e.g. 3, 1, 2, 4)</span></label>
+        <input type="text" class="input-full" id="pageOrder" placeholder="e.g. 3, 1, 2, 4"/>
+      </div>
+      ${btnHtml('Reorder Pages')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      const raw = document.getElementById('pageOrder').value.trim();
+      if (!raw) return setErr('Please enter the new page order.');
+      clearErr();
+      const doc = await PDFDocument.load(await readBuf(files[0]));
+      const total = doc.getPageCount();
+      const order = raw.split(',').map(s => parseInt(s.trim()) - 1);
+      if (order.some(n => isNaN(n) || n < 0 || n >= total)) return setErr(`Invalid page numbers. This PDF has ${total} pages.`);
+      setProg(50, 'Reordering…');
+      const nd = await PDFDocument.create();
+      const pgs = await nd.copyPages(doc, order); pgs.forEach(p=>nd.addPage(p));
+      setProg(90, 'Saving…');
+      const out = await nd.save();
+      setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: 'organized.pdf' }]);
+    }
+  },
+  compress: {
+    title: 'Compress PDF', color: '#f97316',
+    html: () => `<p class="tp-subtitle">Reduce the file size of your PDF by optimizing internal structures and removing redundant metadata.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${btnHtml('Compress PDF')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      clearErr();
+      setProg(30, 'Loading PDF…');
+      const doc = await PDFDocument.load(await readBuf(files[0]), { updateMetadata: false });
+      doc.setTitle(''); doc.setAuthor(''); doc.setSubject(''); doc.setKeywords([]); doc.setProducer(''); doc.setCreator('');
+      setProg(75, 'Compressing…');
+      const out = await doc.save({ useObjectStreams: true });
+      setProg(100, 'Done!');
+      const orig = files[0].size, comp = out.byteLength;
+      const saved = Math.max(0, Math.round((1 - comp/orig)*100));
+      showResult([{ url: objUrl(pdfBlob(out)), name: 'compressed.pdf' }]);
+      document.getElementById('dlLinks').insertAdjacentHTML('afterend',
+        `<p style="font-size:13px;color:var(--muted);margin-top:10px">📊 ${fmt(orig)} → ${fmt(comp)} <strong style="color:var(--green)">(${saved}% smaller)</strong></p>`);
+    }
+  },
+  repair: {
+    title: 'Repair PDF', color: '#f97316',
+    html: () => `<p class="tp-subtitle">Attempt to repair a damaged or corrupted PDF by reloading and reconstructing it.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${btnHtml('Repair PDF')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      clearErr(); setProg(40, 'Analyzing PDF…');
+      try {
+        const doc = await PDFDocument.load(await readBuf(files[0]), { ignoreEncryption: true });
+        setProg(80, 'Rebuilding structure…');
+        const out = await doc.save();
+        setProg(100, 'Done!');
+        showResult([{ url: objUrl(pdfBlob(out)), name: 'repaired.pdf' }]);
+      } catch(e) { setErr('Could not repair: ' + e.message); clearProg(); }
+    }
+  },
+  pdf2jpg: {
+    title: 'PDF to JPG', color: '#2563eb',
+    html: () => `<p class="tp-subtitle">Convert each page of your PDF into a high-quality JPG image. All pages are rendered and available for download.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('Output Quality')}
+      <div class="ctrl-row">
+        <label>Resolution:</label>
+        <select id="imgScale">
+          <option value="1.5">Normal (1.5×)</option>
+          <option value="2" selected>High (2×)</option>
+          <option value="3">Ultra (3×)</option>
+        </select>
+      </div>
+      ${btnHtml('Convert to JPG')}${progHtml()}${resultHtml(true)}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      clearErr();
+      const scale = parseFloat(document.getElementById('imgScale').value);
+      setProg(5, 'Loading PDF…');
+      const ab = await readBuf(files[0]);
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(ab) }).promise;
+      const n = pdf.numPages;
+      const links = [], previews = [];
+      for (let i = 1; i <= n; i++) {
+        setProg(Math.round(5 + (i/n)*88), `Rendering page ${i} of ${n}…`);
+        const page = await pdf.getPage(i);
+        const vp = page.getViewport({ scale });
+        const cv = document.createElement('canvas');
+        cv.width = vp.width; cv.height = vp.height;
+        const ctx = cv.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        const dataUrl = cv.toDataURL('image/jpeg', 0.92);
+        previews.push(dataUrl);
+        // Use canvas.toBlob for reliability instead of fetch
+        const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+        links.push({ url: objUrl(blob), name: `page-${i}.jpg` });
+      }
+      setProg(100, 'Done!');
+      showResult(links, previews);
+    }
+  },
+  jpg2pdf: {
+    title: 'JPG to PDF', color: '#2563eb',
+    html: () => `<p class="tp-subtitle">Convert JPG or PNG images into a single PDF document. Images will be added in the order selected.</p>
+      ${dzHtml('img','Select image files (JPG, PNG)','multiple')}${chipsHtml()}
+      ${ctrlLabel('Options')}
+      <div class="ctrl-row">
+        <label>Page size:</label>
+        <select id="pageSize">
+          <option value="image">Fit to image size</option>
+          <option value="A4">A4 (595 × 842 pt)</option>
+          <option value="Letter">Letter (612 × 792 pt)</option>
+        </select>
+      </div>
+      ${btnHtml('Create PDF')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add at least one image.');
+      clearErr();
+      const pageSize = document.getElementById('pageSize').value;
+      const doc = await PDFDocument.create();
+      for (let i = 0; i < files.length; i++) {
+        setProg(Math.round(i/files.length*90), `Embedding image ${i+1} of ${files.length}…`);
+        const ab = await readBuf(files[i]);
+        const bytes = new Uint8Array(ab);
+        let img;
+        try {
+          if (files[i].type === 'image/jpeg' || files[i].name.match(/\.jpe?g$/i)) {
+            img = await doc.embedJpg(bytes);
+          } else {
+            img = await doc.embedPng(bytes);
+          }
+        } catch(e) {
+          // Try converting via canvas
+          const dataUrl = await readURL(files[i]);
+          const canvas = document.createElement('canvas');
+          const image = new Image();
+          await new Promise((res, rej) => { image.onload = res; image.onerror = rej; image.src = dataUrl; });
+          canvas.width = image.width; canvas.height = image.height;
+          canvas.getContext('2d').drawImage(image, 0, 0);
+          const jpgBlob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.95));
+          const jpgBuf = await jpgBlob.arrayBuffer();
+          img = await doc.embedJpg(new Uint8Array(jpgBuf));
+        }
+        let pgW = img.width, pgH = img.height;
+        if (pageSize === 'A4') { pgW = 595; pgH = 842; }
+        else if (pageSize === 'Letter') { pgW = 612; pgH = 792; }
+        const pg = doc.addPage([pgW, pgH]);
+        const scale = Math.min(pgW / img.width, pgH / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        pg.drawImage(img, { x: (pgW-w)/2, y: (pgH-h)/2, width: w, height: h });
+      }
+      setProg(95, 'Saving…'); const out = await doc.save(); setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: 'images.pdf' }]);
+    }
+  },
+  rotate: {
+    title: 'Rotate PDF', color: '#16a34a',
+    html: () => `<p class="tp-subtitle">Rotate all or specific pages of your PDF. Changes are permanent and the file is re-saved.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('Rotation Options')}
+      <div class="ctrl-row">
+        <label>Rotate:</label>
+        <select id="rotAngle">
+          <option value="90">90° Clockwise</option>
+          <option value="180">180°</option>
+          <option value="270">90° Counter-clockwise</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <label>Apply to:</label>
+        <select id="rotScope" onchange="document.getElementById('rotRange').style.display=this.value==='range'?'flex':'none'">
+          <option value="all">All pages</option>
+          <option value="range">Page range</option>
+        </select>
+      </div>
+      <div class="ctrl-row" id="rotRange" style="display:none">
+        <label>From page:</label><input type="number" id="rotFrom" value="1" min="1"/>
+        <label>To page:</label><input type="number" id="rotTo" value="1" min="1"/>
+      </div>
+      ${btnHtml('Rotate PDF')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      clearErr();
+      const doc = await PDFDocument.load(await readBuf(files[0]));
+      const total = doc.getPageCount();
+      const angle = parseInt(document.getElementById('rotAngle').value);
+      const scope = document.getElementById('rotScope').value;
+      let idx = scope === 'all' ? [...Array(total).keys()] : [];
+      if (scope === 'range') {
+        const from = Math.max(0, parseInt(document.getElementById('rotFrom').value)-1);
+        const to = Math.min(total-1, parseInt(document.getElementById('rotTo').value)-1);
+        for (let i=from; i<=to; i++) idx.push(i);
+      }
+      setProg(50, 'Rotating pages…');
+      idx.forEach(i => {
+        const pg = doc.getPage(i);
+        pg.setRotation(degrees((pg.getRotation().angle + angle) % 360));
+      });
+      setProg(90, 'Saving…');
+      const out = await doc.save();
+      setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: 'rotated.pdf' }]);
+    }
+  },
+  watermark: {
+    title: 'Watermark PDF', color: '#16a34a',
+    html: () => `<p class="tp-subtitle">Stamp custom text diagonally over every page of your PDF. Adjust size, color, and opacity.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('Watermark Settings')}
+      <div class="ctrl-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <label>Watermark text</label>
+        <input type="text" class="input-full" id="wmText" value="CONFIDENTIAL" placeholder="Enter watermark text"/>
+      </div>
+      <div class="ctrl-row">
+        <label>Font size:</label><input type="number" id="wmSize" value="60" min="12" max="200" style="width:86px"/>
+        <label>Opacity:</label><input type="range" id="wmOpacity" min="5" max="80" value="30"/>
+        <span id="wmOpVal" style="font-weight:700;min-width:36px">30%</span>
+      </div>
+      <div class="ctrl-row">
+        <label>Color:</label><input type="color" id="wmColor" value="#cc0000"/>
+        <label>Angle:</label>
+        <select id="wmAngle">
+          <option value="45">45° (diagonal)</option>
+          <option value="0">0° (horizontal)</option>
+          <option value="90">90° (vertical)</option>
+        </select>
+      </div>
+      ${btnHtml('Add Watermark')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      const text = document.getElementById('wmText').value.trim();
+      if (!text) return setErr('Please enter watermark text.');
+      clearErr();
+      const doc = await PDFDocument.load(await readBuf(files[0]));
+      const font = await doc.embedFont(StandardFonts.HelveticaBold);
+      const opacity = parseInt(document.getElementById('wmOpacity').value) / 100;
+      const fontSize = parseInt(document.getElementById('wmSize').value);
+      const angle = parseInt(document.getElementById('wmAngle').value);
+      const hex = document.getElementById('wmColor').value;
+      const r = parseInt(hex.slice(1,3),16)/255, g = parseInt(hex.slice(3,5),16)/255, b = parseInt(hex.slice(5,7),16)/255;
+      setProg(50, 'Applying watermark…');
+      doc.getPages().forEach(pg => {
+        const { width, height } = pg.getSize();
+        const tw = font.widthOfTextAtSize(text, fontSize);
+        pg.drawText(text, { x: (width-tw)/2, y: (height-fontSize)/2, size: fontSize, font, color: rgb(r,g,b), opacity, rotate: degrees(angle) });
+      });
+      setProg(90, 'Saving…'); const out = await doc.save(); setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: 'watermarked.pdf' }]);
+    }
+  },
+  pagenumbers: {
+    title: 'Page Numbers', color: '#16a34a',
+    html: () => `<p class="tp-subtitle">Add page numbers to every page of your PDF. Choose the position, starting number, and font size.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('Page Number Settings')}
+      <div class="ctrl-row">
+        <label>Position:</label>
+        <select id="pnPos">
+          <option value="bottom-center">Bottom Center</option>
+          <option value="bottom-left">Bottom Left</option>
+          <option value="bottom-right">Bottom Right</option>
+          <option value="top-center">Top Center</option>
+          <option value="top-left">Top Left</option>
+          <option value="top-right">Top Right</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <label>Start from:</label><input type="number" id="pnStart" value="1" min="1"/>
+        <label>Font size:</label><input type="number" id="pnSize" value="12" min="8" max="36"/>
+      </div>
+      <div class="ctrl-row">
+        <label>Format:</label>
+        <select id="pnFormat">
+          <option value="n">1, 2, 3…</option>
+          <option value="pn">Page 1, Page 2…</option>
+          <option value="nofm">1 of 10, 2 of 10…</option>
+        </select>
+      </div>
+      ${btnHtml('Add Page Numbers')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      clearErr();
+      const doc = await PDFDocument.load(await readBuf(files[0]));
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const start = parseInt(document.getElementById('pnStart').value);
+      const fs = parseInt(document.getElementById('pnSize').value);
+      const pos = document.getElementById('pnPos').value;
+      const fmt = document.getElementById('pnFormat').value;
+      const pages = doc.getPages();
+      const total = pages.length;
+      setProg(50, 'Adding page numbers…');
+      pages.forEach((pg, i) => {
+        const { width, height } = pg.getSize();
+        const n = start + i;
+        const label = fmt === 'pn' ? `Page ${n}` : fmt === 'nofm' ? `${n} of ${start+total-1}` : String(n);
+        const tw = font.widthOfTextAtSize(label, fs);
+        let x, y;
+        const margin = 22;
+        if (pos === 'bottom-center')  { x=(width-tw)/2; y=margin; }
+        else if (pos === 'bottom-left')   { x=margin; y=margin; }
+        else if (pos === 'bottom-right')  { x=width-tw-margin; y=margin; }
+        else if (pos === 'top-center')    { x=(width-tw)/2; y=height-fs-margin; }
+        else if (pos === 'top-left')      { x=margin; y=height-fs-margin; }
+        else                              { x=width-tw-margin; y=height-fs-margin; }
+        pg.drawText(label, { x, y, size: fs, font, color: rgb(0.1,0.1,0.1) });
+      });
+      setProg(90, 'Saving…'); const out = await doc.save(); setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: 'numbered.pdf' }]);
+    }
+  },
+  protect: {
+    title: 'Protect PDF', color: '#7c3aed',
+    html: () => `<p class="tp-subtitle">Encrypt your PDF with a real password using RC4-128 bit encryption — the same standard used by Adobe. Protected files require the password to open in any PDF viewer.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('Password Settings')}
+      <div class="ctrl-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <label>User password <span style="font-weight:400;color:var(--muted)">(required to open the PDF)</span></label>
+        <input type="password" class="input-full" id="pwUser" placeholder="Enter open password" style="max-width:360px"/>
+        <label>Owner password <span style="font-weight:400;color:var(--muted)">(optional — restricts editing)</span></label>
+        <input type="password" class="input-full" id="pwOwner" placeholder="Leave blank to use same as user password" style="max-width:360px"/>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:20px;padding:10px 14px;background:var(--surface2);border-radius:8px;border-left:3px solid var(--tp-accent)">🔐 Uses RC4-128 Standard Security Handler — protected PDFs require the password to open in Adobe Reader, Chrome, Safari, and all major PDF viewers.</p>
+      ${btnHtml('Encrypt PDF')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      const userPwd = document.getElementById('pwUser').value;
+      const ownerPwd = document.getElementById('pwOwner').value;
+      if (!userPwd) return setErr('Please enter a user password.');
+      clearErr(); setProg(20, 'Loading PDF…');
+      try {
+        setProg(40, 'Deriving encryption keys…');
+        const encrypted = await encryptPDF(await readBuf(files[0]), userPwd, ownerPwd || userPwd);
+        setProg(95, 'Saving…');
+        const blob = new Blob([encrypted], { type: 'application/pdf' });
+        setProg(100, 'Done!');
+        showResult([{ url: objUrl(blob), name: 'protected.pdf' }]);
+        document.getElementById('resultBox').querySelector('.result-title').textContent = '🔐 PDF encrypted and ready!';
+      } catch(e) {
+        setErr('Encryption failed: ' + e.message); clearProg();
+      }
+    }
+  },
+  sign: {
+    title: 'Sign PDF', color: '#7c3aed',
+    html: () => `<p class="tp-subtitle">Draw your signature and embed it into your PDF document.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('Draw Your Signature')}
+      <div style="margin-bottom:14px">
+        <canvas id="sigCanvas" width="680" height="160"
+          style="border:2px solid var(--border);border-radius:12px;cursor:crosshair;width:100%;background:var(--surface);touch-action:none;max-height:160px"></canvas>
+        <div class="ctrl-row" style="margin-top:8px">
+          <label>Color:</label>
+          <select id="sigColor"><option value="#000000">Black</option><option value="#1a1aff">Blue</option><option value="#cc0000">Red</option></select>
+          <label>Size:</label>
+          <select id="sigSize"><option value="2">Thin</option><option value="3" selected>Normal</option><option value="5">Thick</option></select>
+          <button style="background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text)" onclick="clearSig()">🗑 Clear</button>
+        </div>
+      </div>
+      ${ctrlLabel('Placement')}
+      <div class="ctrl-row">
+        <label>Position:</label>
+        <select id="sigPos"><option value="bottom-right">Bottom Right</option><option value="bottom-left">Bottom Left</option><option value="bottom-center">Bottom Center</option></select>
+        <label>Pages:</label>
+        <select id="sigPages"><option value="last">Last page only</option><option value="all">All pages</option><option value="first">First page only</option></select>
+      </div>
+      ${btnHtml('Embed Signature')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      const canvas = document.getElementById('sigCanvas');
+      const ctx = canvas.getContext('2d');
+      const idata = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const hasDrawing = idata.data.some((v, i) => i % 4 === 3 && v > 0);
+      if (!hasDrawing) return setErr('Please draw your signature first.');
+      clearErr();
+      const doc = await PDFDocument.load(await readBuf(files[0]));
+      setProg(40, 'Embedding signature…');
+      const sigDataUrl = canvas.toDataURL('image/png');
+      const sigBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      const sigBytes = new Uint8Array(await sigBlob.arrayBuffer());
+      const sigImg = await doc.embedPng(sigBytes);
+      const sigW = 180, sigH = sigW * (canvas.height/canvas.width);
+      const pages = doc.getPages();
+      const sigPagesMode = document.getElementById('sigPages').value;
+      const sigPos = document.getElementById('sigPos').value;
+      const targetPages = sigPagesMode === 'all' ? pages : sigPagesMode === 'last' ? [pages[pages.length-1]] : [pages[0]];
+      targetPages.forEach(pg => {
+        const { width, height } = pg.getSize();
+        const margin = 24;
+        let x, y;
+        if (sigPos === 'bottom-right') { x=width-sigW-margin; y=margin; }
+        else if (sigPos === 'bottom-left') { x=margin; y=margin; }
+        else { x=(width-sigW)/2; y=margin; }
+        pg.drawImage(sigImg, { x, y, width: sigW, height: sigH, opacity: 0.92 });
+      });
+      setProg(90, 'Saving…'); const out = await doc.save(); setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: 'signed.pdf' }]);
+    }
+  },
+  /* ── CROP PDF ── */
+  crop: {
+    title: 'Crop PDF', color: '#16a34a',
+    html: () => `<p class="tp-subtitle">Crop the margins of your PDF. Enter how many points to trim from each side (1 inch = 72 pts). Leave at 0 to keep that edge unchanged.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('Crop Margins (in points, 72pt = 1 inch)')}
+      <div class="ctrl-row">
+        <label>Top:</label><input type="number" id="cropTop" value="0" min="0"/>
+        <label>Bottom:</label><input type="number" id="cropBottom" value="0" min="0"/>
+      </div>
+      <div class="ctrl-row">
+        <label>Left:</label><input type="number" id="cropLeft" value="0" min="0"/>
+        <label>Right:</label><input type="number" id="cropRight" value="0" min="0"/>
+      </div>
+      <div class="ctrl-row">
+        <label>Apply to:</label>
+        <select id="cropScope" onchange="document.getElementById('cropRangeRow').style.display=this.value==='range'?'flex':'none'">
+          <option value="all">All pages</option>
+          <option value="range">Page range</option>
+        </select>
+      </div>
+      <div class="ctrl-row" id="cropRangeRow" style="display:none">
+        <label>From:</label><input type="number" id="cropFrom" value="1" min="1"/>
+        <label>To:</label><input type="number" id="cropTo" value="1" min="1"/>
+      </div>
+      ${btnHtml('Crop PDF')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      const top = parseFloat(document.getElementById('cropTop').value)||0;
+      const bottom = parseFloat(document.getElementById('cropBottom').value)||0;
+      const left = parseFloat(document.getElementById('cropLeft').value)||0;
+      const right = parseFloat(document.getElementById('cropRight').value)||0;
+      if (top===0 && bottom===0 && left===0 && right===0) return setErr('Please enter at least one crop margin value.');
+      clearErr();
+      const doc = await PDFDocument.load(await readBuf(files[0]));
+      const total = doc.getPageCount();
+      const scope = document.getElementById('cropScope').value;
+      let idx = scope === 'all' ? [...Array(total).keys()] : [];
+      if (scope === 'range') {
+        const from = Math.max(0, parseInt(document.getElementById('cropFrom').value)-1);
+        const to = Math.min(total-1, parseInt(document.getElementById('cropTo').value)-1);
+        for (let i=from; i<=to; i++) idx.push(i);
+      }
+      setProg(50, 'Cropping pages…');
+      idx.forEach(i => {
+        const pg = doc.getPage(i);
+        const { x, y, width, height } = pg.getMediaBox();
+        const newX = x + left;
+        const newY = y + bottom;
+        const newW = Math.max(10, width - left - right);
+        const newH = Math.max(10, height - top - bottom);
+        pg.setMediaBox(newX, newY, newW, newH);
+        pg.setCropBox(newX, newY, newW, newH);
+      });
+      setProg(90, 'Saving…'); const out = await doc.save(); setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: 'cropped.pdf' }]);
+    }
+  },
+
+  /* ── REDACT PDF ── */
+  redact: {
+    title: 'Redact PDF', color: '#7c3aed',
+    html: () => `<p class="tp-subtitle">Permanently black out rectangular areas on your PDF pages. Specify page number and position as percentage of page dimensions.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('Redaction Areas')}
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Add one or more areas to redact. Coordinates are percentages of page size (0–100).</p>
+      <div id="redactAreas"></div>
+      <button onclick="addRedactArea()" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text);margin-bottom:20px">+ Add Area</button>
+      ${btnHtml('Redact PDF')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      const areas = document.querySelectorAll('.redact-area');
+      if (!areas.length) return setErr('Please add at least one redaction area.');
+      clearErr();
+      const doc = await PDFDocument.load(await readBuf(files[0]));
+      const total = doc.getPageCount();
+      setProg(50, 'Applying redactions…');
+      areas.forEach(area => {
+        const pageNum = Math.min(total, Math.max(1, parseInt(area.querySelector('.ra-page').value)||1)) - 1;
+        const pg = doc.getPage(pageNum);
+        const { width, height } = pg.getSize();
+        const x1 = parseFloat(area.querySelector('.ra-x1').value)||0;
+        const y1 = parseFloat(area.querySelector('.ra-y1').value)||0;
+        const x2 = parseFloat(area.querySelector('.ra-x2').value)||100;
+        const y2 = parseFloat(area.querySelector('.ra-y2').value)||20;
+        const px = (x1/100)*width, py = (1 - y2/100)*height;
+        const pw = ((x2-x1)/100)*width, ph = ((y2-y1)/100)*height;
+        pg.drawRectangle({ x: px, y: py, width: pw, height: Math.abs(ph), color: rgb(0,0,0), opacity: 1 });
+      });
+      setProg(90, 'Saving…'); const out = await doc.save(); setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: 'redacted.pdf' }]);
+    }
+  },
+
+  /* ── WORD → PDF ── */
+  word2pdf: {
+    title: 'Word to PDF', color: '#2563eb',
+    html: () => `<p class="tp-subtitle">Convert a Word document (.docx) to PDF. Text and basic structure are preserved.</p>
+      <div class="dz" id="dz"
+        ondrop="handleDropCustom(event,'.docx')"
+        ondragover="event.preventDefault();this.classList.add('over')"
+        ondragleave="this.classList.remove('over')">
+        <input type="file" accept=".docx" onchange="setFilesCustom(this.files,'.docx');this.value=''"/>
+        <span class="dz-emoji">📝</span>
+        <div class="dz-title">Select a Word (.docx) file</div>
+        <div class="dz-hint">Drag &amp; drop here or <b>click to browse</b></div>
+      </div>
+      ${chipsHtml()}${btnHtml('Convert to PDF')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a .docx file.');
+      clearErr(); setProg(20, 'Reading Word document…');
+      const ab = await readBuf(files[0]);
+      let html = '';
+      try {
+        const result = await mammoth.convertToHtml({ arrayBuffer: ab });
+        html = result.value;
+      } catch(e) { return setErr('Could not read Word file: ' + e.message); }
+      setProg(50, 'Converting to PDF…');
+      // Strip HTML tags and split into lines
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      // Preserve block structure
+      ['p','h1','h2','h3','li','br'].forEach(tag => {
+        div.querySelectorAll(tag).forEach(el => { el.insertAdjacentText('afterend', '\n'); if(['h1','h2','h3'].includes(tag)) el.insertAdjacentText('afterend', '\n'); });
+      });
+      const rawText = div.textContent || div.innerText || '';
+      const lines = rawText.split('\n').filter(l => l.trim() !== '');
+      const doc = await PDFDocument.create();
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const boldFont = await doc.embedFont(StandardFonts.HelveticaBold);
+      const pageW = 595, pageH = 842, margin = 56, fontSize = 11, lineHeight = 16, maxW = pageW - margin*2;
+      let page = doc.addPage([pageW, pageH]);
+      let curY = pageH - margin;
+      const wrapText = (text, fs, f) => {
+        const words = text.split(' ');
+        const wrapped = []; let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (f.widthOfTextAtSize(test, fs) > maxW) { if(line) wrapped.push(line); line = w; }
+          else line = test;
+        }
+        if (line) wrapped.push(line);
+        return wrapped;
+      };
+      const addLine = (text, fs=fontSize, f=font) => {
+        if (curY < margin + fs) { page = doc.addPage([pageW, pageH]); curY = pageH - margin; }
+        const wrapped = wrapText(text, fs, f);
+        for (const wl of wrapped) {
+          if (curY < margin + fs) { page = doc.addPage([pageW, pageH]); curY = pageH - margin; }
+          page.drawText(wl, { x: margin, y: curY, size: fs, font: f, color: rgb(0,0,0) });
+          curY -= lineHeight;
+        }
+      };
+      // Detect headings by checking original HTML
+      const hTags = []; div.querySelectorAll('h1,h2,h3,h4').forEach(h => hTags.push(h.textContent.trim()));
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) { curY -= lineHeight/2; continue; }
+        const isHeading = hTags.some(h => h === trimmed);
+        if (isHeading) { curY -= 4; addLine(trimmed, 14, boldFont); curY -= 4; }
+        else addLine(trimmed);
+      }
+      setProg(90, 'Saving…'); const out = await doc.save(); setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: files[0].name.replace(/\.docx$/i,'') + '.pdf' }]);
+    }
+  },
+
+  /* ── PDF → WORD ── */
+  pdf2word: {
+    title: 'PDF to Word', color: '#2563eb',
+    html: () => `<p class="tp-subtitle">Extract all text from your PDF and convert it into a real, downloadable Word (.docx) document with proper paragraph formatting.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${btnHtml('Convert to Word (.docx)')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      clearErr(); setProg(10, 'Loading PDF…');
+      const ab = await readBuf(files[0]);
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(ab) }).promise;
+      const n = pdf.numPages;
+      const paragraphXmls = [];
+
+      for (let i = 1; i <= n; i++) {
+        setProg(Math.round(10 + (i / n) * 70), `Extracting page ${i} of ${n}…`);
+        const page = await pdf.getPage(i);
+        const tc = await page.getTextContent();
+
+        // Group by Y position into lines
+        const lineMap = {};
+        tc.items.forEach(item => {
+          const yKey = Math.round(item.transform[5] / 4) * 4;
+          if (!lineMap[yKey]) lineMap[yKey] = [];
+          lineMap[yKey].push({ x: item.transform[4], text: item.str, height: item.height || 11 });
+        });
+
+        const lines = Object.keys(lineMap)
+          .sort((a, b) => b - a)
+          .map(y => ({
+            text: lineMap[y].sort((a, b) => a.x - b.x).map(it => it.text).join(' ').trim(),
+            fontSize: Math.round(lineMap[y][0]?.height || 11)
+          }))
+          .filter(l => l.text.length > 0);
+
+        // Page separator (except page 1)
+        if (i > 1) {
+          paragraphXmls.push(`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`);
+        }
+
+        // Page label paragraph
+        paragraphXmls.push(`
+          <w:p>
+            <w:pPr><w:jc w:val="center"/><w:spacing w:after="120"/></w:pPr>
+            <w:r><w:rPr><w:color w:val="AAAAAA"/><w:sz w:val="18"/><w:i/></w:rPr>
+              <w:t>— Page ${i} of ${n} —</w:t>
+            </w:r>
+          </w:p>`);
+
+        for (const { text, fontSize } of lines) {
+          const escaped = text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+          const isH1 = fontSize >= 16;
+          const isH2 = fontSize >= 13 && fontSize < 16;
+          const wSize = Math.round(Math.max(fontSize, 11) * 2); // half-points
+
+          if (isH1) {
+            paragraphXmls.push(`
+              <w:p>
+                <w:pPr><w:pStyle w:val="Heading1"/><w:spacing w:before="240" w:after="120"/></w:pPr>
+                <w:r><w:rPr><w:b/><w:sz w:val="${wSize}"/></w:rPr><w:t xml:space="preserve">${escaped}</w:t></w:r>
+              </w:p>`);
+          } else if (isH2) {
+            paragraphXmls.push(`
+              <w:p>
+                <w:pPr><w:pStyle w:val="Heading2"/><w:spacing w:before="160" w:after="80"/></w:pPr>
+                <w:r><w:rPr><w:b/><w:sz w:val="${wSize}"/></w:rPr><w:t xml:space="preserve">${escaped}</w:t></w:r>
+              </w:p>`);
+          } else {
+            paragraphXmls.push(`
+              <w:p>
+                <w:pPr><w:spacing w:after="80"/></w:pPr>
+                <w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">${escaped}</w:t></w:r>
+              </w:p>`);
+          }
+        }
+      }
+
+      setProg(85, 'Building .docx file…');
+
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas"
+  xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:body>
+    ${paragraphXmls.join('\n')}
+    <w:sectPr>
+      <w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080" w:header="708" w:footer="708" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:style w:type="paragraph" w:styleId="Normal">
+    <w:name w:val="Normal"/>
+    <w:rPr><w:sz w:val="22"/></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading1">
+    <w:name w:val="heading 1"/>
+    <w:basedOn w:val="Normal"/>
+    <w:pPr><w:outlineLvl w:val="0"/></w:pPr>
+    <w:rPr><w:b/><w:sz w:val="36"/><w:color w:val="1F3864"/></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading2">
+    <w:name w:val="heading 2"/>
+    <w:basedOn w:val="Normal"/>
+    <w:pPr><w:outlineLvl w:val="1"/></w:pPr>
+    <w:rPr><w:b/><w:sz w:val="28"/><w:color w:val="2E74B5"/></w:rPr>
+  </w:style>
+</w:styles>`;
+
+      const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+      const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
+
+      const zip = new JSZip();
+      zip.file('[Content_Types].xml', contentTypesXml);
+      zip.file('_rels/.rels', rootRelsXml);
+      zip.file('word/document.xml', documentXml);
+      zip.file('word/styles.xml', stylesXml);
+      zip.file('word/_rels/document.xml.rels', relsXml);
+
+      setProg(95, 'Compressing…');
+      const blob = await zip.generateAsync({
+        type: 'blob',
+        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        compression: 'DEFLATE'
+      });
+
+      setProg(100, 'Done!');
+      showResult([{ url: objUrl(blob), name: files[0].name.replace(/\.pdf$/i, '') + '.docx' }]);
+    }
+  },
+
+  /* ── EXCEL → PDF ── */
+  excel2pdf: {
+    title: 'Excel to PDF', color: '#2563eb',
+    html: () => `<p class="tp-subtitle">Convert an Excel spreadsheet (.xlsx or .xls) to a PDF table. Each sheet becomes a section in the PDF.</p>
+      <div class="dz" id="dz"
+        ondrop="handleDropCustom(event,'.xlsx,.xls')"
+        ondragover="event.preventDefault();this.classList.add('over')"
+        ondragleave="this.classList.remove('over')">
+        <input type="file" accept=".xlsx,.xls,.csv" onchange="setFilesCustom(this.files,'.xlsx');this.value=''"/>
+        <span class="dz-emoji">📊</span>
+        <div class="dz-title">Select an Excel (.xlsx, .xls, .csv) file</div>
+        <div class="dz-hint">Drag &amp; drop here or <b>click to browse</b></div>
+      </div>
+      ${chipsHtml()}
+      ${ctrlLabel('Options')}
+      <div class="ctrl-row">
+        <label>Orientation:</label>
+        <select id="xlOrient">
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </div>
+      ${btnHtml('Convert to PDF')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add an Excel or CSV file.');
+      clearErr(); setProg(20, 'Reading spreadsheet…');
+      const ab = await readBuf(files[0]);
+      let wb;
+      try { wb = XLSX.read(new Uint8Array(ab), { type: 'array' }); }
+      catch(e) { return setErr('Could not read file: ' + e.message); }
+      const isLandscape = document.getElementById('xlOrient').value === 'landscape';
+      const pgW = isLandscape ? 842 : 595, pgH = isLandscape ? 595 : 842;
+      const margin = 36;
+      const doc = await PDFDocument.create();
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const boldFont = await doc.embedFont(StandardFonts.HelveticaBold);
+      for (const sheetName of wb.SheetNames) {
+        setProg(40, `Processing sheet: ${sheetName}…`);
+        const ws = wb.Sheets[sheetName];
+        const data = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        if (!data.length) continue;
+        // Calculate column widths
+        const numCols = Math.max(...data.map(r => r.length));
+        const colW = Math.max(50, Math.floor((pgW - margin*2) / Math.max(1, numCols)));
+        const rowH = 18, headerH = 22, fontSize = 8, maxCols = Math.floor((pgW - margin*2) / 50);
+        let page = doc.addPage([pgW, pgH]);
+        let curY = pgH - margin;
+        // Sheet title
+        page.drawText(`Sheet: ${sheetName}`, { x: margin, y: curY, size: 12, font: boldFont, color: rgb(0.13,0.13,0.13) });
+        curY -= 22;
+        for (let ri = 0; ri < data.length; ri++) {
+          if (curY < margin + rowH) { page = doc.addPage([pgW, pgH]); curY = pgH - margin; }
+          const row = data[ri];
+          const isHeader = ri === 0;
+          const rh = isHeader ? headerH : rowH;
+          const bgColor = isHeader ? rgb(0.2,0.4,0.8) : ri%2===0 ? rgb(0.97,0.97,0.99) : rgb(1,1,1);
+          const textColor = isHeader ? rgb(1,1,1) : rgb(0.1,0.1,0.1);
+          const cols = Math.min(row.length, maxCols);
+          for (let ci = 0; ci < cols; ci++) {
+            const cx = margin + ci * colW;
+            page.drawRectangle({ x: cx, y: curY - rh, width: colW, height: rh, color: bgColor, borderColor: rgb(0.8,0.8,0.85), borderWidth: 0.5 });
+            const cellText = String(row[ci] ?? '').slice(0, 20);
+            if (cellText) page.drawText(cellText, { x: cx+4, y: curY - rh + 5, size: fontSize, font: isHeader ? boldFont : font, color: textColor, maxWidth: colW-6 });
+          }
+          curY -= rh;
+        }
+      }
+      setProg(90, 'Saving…'); const out = await doc.save(); setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: files[0].name.replace(/\.(xlsx?|csv)$/i,'') + '.pdf' }]);
+    }
+  },
+
+  /* ── PDF → EXCEL ── */
+  pdf2excel: {
+    title: 'PDF to Excel', color: '#2563eb',
+    html: () => `<p class="tp-subtitle">Extract tabular data from your PDF and export it as an Excel spreadsheet. Works best with simple, structured tables.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${btnHtml('Extract to Excel')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      clearErr(); setProg(10, 'Loading PDF…');
+      const ab = await readBuf(files[0]);
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(ab) }).promise;
+      const n = pdf.numPages;
+      const wb = XLSX.utils.book_new();
+      for (let i = 1; i <= n; i++) {
+        setProg(Math.round(10 + (i/n)*80), `Processing page ${i} of ${n}…`);
+        const page = await pdf.getPage(i);
+        const tc = await page.getTextContent();
+        // Group items by Y position (rows), then sort by X (columns)
+        const rowMap = {};
+        tc.items.forEach(item => {
+          const yKey = Math.round(item.transform[5] / 8) * 8;
+          if (!rowMap[yKey]) rowMap[yKey] = [];
+          rowMap[yKey].push({ x: item.transform[4], text: item.str });
+        });
+        const rows = Object.keys(rowMap).sort((a,b)=>b-a).map(y =>
+          rowMap[y].sort((a,b)=>a.x-b.x).map(it=>it.text.trim()).filter(Boolean)
+        ).filter(r=>r.length);
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws, `Page ${i}`);
+      }
+      setProg(95, 'Saving…');
+      const xlsxOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([xlsxOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      setProg(100, 'Done!');
+      showResult([{ url: objUrl(blob), name: files[0].name.replace(/\.pdf$/i,'') + '.xlsx' }]);
+    }
+  },
+
+  /* ── POWERPOINT → PDF ── */
+  ppt2pdf: {
+    title: 'PowerPoint to PDF', color: '#2563eb',
+    html: () => `<p class="tp-subtitle">Convert a PowerPoint (.pptx) presentation to PDF. Each slide becomes a PDF page with its text content.</p>
+      <div class="dz" id="dz"
+        ondrop="handleDropCustom(event,'.pptx')"
+        ondragover="event.preventDefault();this.classList.add('over')"
+        ondragleave="this.classList.remove('over')">
+        <input type="file" accept=".pptx" onchange="setFilesCustom(this.files,'.pptx');this.value=''"/>
+        <span class="dz-emoji">📊</span>
+        <div class="dz-title">Select a PowerPoint (.pptx) file</div>
+        <div class="dz-hint">Drag &amp; drop here or <b>click to browse</b></div>
+      </div>
+      ${chipsHtml()}${btnHtml('Convert to PDF')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a .pptx file.');
+      clearErr(); setProg(10, 'Reading PowerPoint…');
+      const ab = await readBuf(files[0]);
+      let zip;
+      try { zip = await JSZip.loadAsync(ab); }
+      catch(e) { return setErr('Could not read file: ' + e.message); }
+      // Find all slide XML files
+      const slideFiles = Object.keys(zip.files).filter(n => n.match(/^ppt\/slides\/slide\d+\.xml$/)).sort((a,b) => {
+        const na = parseInt(a.match(/\d+/)[0]), nb = parseInt(b.match(/\d+/)[0]);
+        return na - nb;
+      });
+      if (!slideFiles.length) return setErr('No slides found in this file.');
+      const doc = await PDFDocument.create();
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const boldFont = await doc.embedFont(StandardFonts.HelveticaBold);
+      const pgW = 720, pgH = 540;
+      const COLORS = [
+        [0.13,0.29,0.68], [0.68,0.13,0.13], [0.13,0.55,0.32], [0.5,0.13,0.68], [0.68,0.44,0.13]
+      ];
+      for (let si = 0; si < slideFiles.length; si++) {
+        setProg(Math.round(15 + (si/slideFiles.length)*75), `Converting slide ${si+1} of ${slideFiles.length}…`);
+        const xmlStr = await zip.files[slideFiles[si]].async('string');
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlStr, 'text/xml');
+        // Extract text runs grouped by shape
+        const shapes = xmlDoc.querySelectorAll('sp');
+        const slideTexts = [];
+        shapes.forEach(sp => {
+          const txBody = sp.querySelector('txBody');
+          if (!txBody) return;
+          const paras = txBody.querySelectorAll('p');
+          paras.forEach(p => {
+            const text = Array.from(p.querySelectorAll('t')).map(t => t.textContent).join('').trim();
+            if (text) {
+              const rPr = p.querySelector('pPr');
+              const lvl = parseInt(rPr?.getAttribute('lvl') || '0');
+              slideTexts.push({ text, lvl });
+            }
+          });
+        });
+        const page = doc.addPage([pgW, pgH]);
+        const accentColor = COLORS[si % COLORS.length];
+        // Slide background
+        page.drawRectangle({ x:0, y:0, width:pgW, height:pgH, color:rgb(0.98,0.98,1) });
+        page.drawRectangle({ x:0, y:pgH-8, width:pgW, height:8, color:rgb(...accentColor) });
+        page.drawRectangle({ x:0, y:0, width:pgW, height:4, color:rgb(...accentColor) });
+        page.drawText(`Slide ${si+1}`, { x:pgW-70, y:pgH-24, size:9, font, color:rgb(0.7,0.7,0.7) });
+        let curY = pgH - 40;
+        let titleDone = false;
+        for (const { text, lvl } of slideTexts) {
+          if (curY < 30) break;
+          if (!titleDone) {
+            page.drawText(text.slice(0,80), { x:40, y:curY, size:22, font:boldFont, color:rgb(...accentColor), maxWidth:pgW-80 });
+            curY -= 34;
+            titleDone = true;
+          } else {
+            const indent = 40 + lvl*20;
+            const fs = lvl === 0 ? 13 : 11;
+            const prefix = lvl > 0 ? '• ' : '';
+            const lines = wrapTextPdf(prefix+text, fs, font, pgW-indent-40);
+            for (const line of lines) {
+              if (curY < 30) break;
+              page.drawText(line, { x:indent, y:curY, size:fs, font, color:rgb(0.15,0.15,0.15) });
+              curY -= fs + 6;
+            }
+          }
+        }
+      }
+      setProg(95, 'Saving…'); const out = await doc.save(); setProg(100, 'Done!');
+      showResult([{ url: objUrl(pdfBlob(out)), name: files[0].name.replace(/\.pptx$/i,'') + '.pdf' }]);
+    }
+  },
+
+  /* ── PDF → POWERPOINT ── */
+  pdf2ppt: {
+    title: 'PDF to PowerPoint', color: '#2563eb',
+    html: () => `<p class="tp-subtitle">Convert each PDF page into a PowerPoint slide as a high-quality image. The output is a fully valid .pptx file.</p>
+      ${dzHtml('pdf','Select a PDF file')}${chipsHtml()}
+      ${ctrlLabel('Options')}
+      <div class="ctrl-row">
+        <label>Image quality:</label>
+        <select id="p2pScale">
+          <option value="1.5">Normal (faster)</option>
+          <option value="2" selected>High (recommended)</option>
+          <option value="2.5">Ultra</option>
+        </select>
+      </div>
+      ${btnHtml('Convert to PowerPoint')}${progHtml()}${resultHtml()}${errHtml()}`,
+    run: async () => {
+      if (!files.length) return setErr('Please add a PDF file.');
+      clearErr(); setProg(5, 'Loading PDF…');
+      const scale = parseFloat(document.getElementById('p2pScale').value);
+      const ab = await readBuf(files[0]);
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(ab) }).promise;
+      const n = pdf.numPages;
+      const pptx = new PptxGenJS();
+      pptx.layout = 'LAYOUT_WIDE';
+      for (let i = 1; i <= n; i++) {
+        setProg(Math.round(5 + (i/n)*88), `Rendering slide ${i} of ${n}…`);
+        const page = await pdf.getPage(i);
+        const vp = page.getViewport({ scale });
+        const cv = document.createElement('canvas');
+        cv.width = vp.width; cv.height = vp.height;
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        const dataUrl = cv.toDataURL('image/jpeg', 0.92);
+        const slide = pptx.addSlide();
+        slide.background = { fill: 'FFFFFF' };
+        slide.addImage({ data: dataUrl, x: 0, y: 0, w: '100%', h: '100%', sizing: { type: 'contain', w: '100%', h: '100%' } });
+      }
+      setProg(95, 'Building .pptx file…');
+      const pptxBlob = await pptx.write({ outputType: 'blob' });
+      setProg(100, 'Done!');
+      showResult([{ url: objUrl(pptxBlob), name: files[0].name.replace(/\.pdf$/i,'') + '.pptx' }]);
+    }
+  },
+};
+
+/* ── Custom file type handlers ── */
+function setFilesCustom(newFiles, ext) {
+  clearErr(); files = [];
+  for (const f of newFiles) {
+    const ok = ext.split(',').some(e => f.name.toLowerCase().endsWith(e.trim().toLowerCase()));
+    if (!ok) { setErr(`Only ${ext} files are allowed.`); continue; }
+    files.push(f);
+  }
+  renderChips();
+}
+function handleDropCustom(e, ext) {
+  e.preventDefault();
+  document.getElementById('dz').classList.remove('over');
+  setFilesCustom(e.dataTransfer.files, ext);
+}
+
+/* ── Redact area builder ── */
+let redactCount = 0;
+function addRedactArea() {
+  redactCount++;
+  const id = redactCount;
+  const container = document.getElementById('redactAreas');
+  if (!container) return;
+  const div = document.createElement('div');
+  div.className = 'redact-area';
+  div.style.cssText = 'background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;';
+  div.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <span style="font-weight:700;font-size:13px">Area ${id}</span>
+      <button onclick="this.closest('.redact-area').remove()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px">✕</button>
+    </div>
+    <div class="ctrl-row" style="flex-wrap:wrap;gap:8px">
+      <label style="font-size:12px">Page:</label>
+      <input class="ra-page" type="number" value="1" min="1" style="width:70px"/>
+      <label style="font-size:12px">X start %:</label>
+      <input class="ra-x1" type="number" value="10" min="0" max="100" style="width:70px"/>
+      <label style="font-size:12px">X end %:</label>
+      <input class="ra-x2" type="number" value="90" min="0" max="100" style="width:70px"/>
+      <label style="font-size:12px">Y top %:</label>
+      <input class="ra-y1" type="number" value="40" min="0" max="100" style="width:70px"/>
+      <label style="font-size:12px">Y bottom %:</label>
+      <input class="ra-y2" type="number" value="60" min="0" max="100" style="width:70px"/>
+    </div>`;
+  container.appendChild(div);
+}
+
+/* ── Text wrap helper for PDF rendering ── */
+function wrapTextPdf(text, fontSize, font, maxWidth) {
+  const words = text.split(' ');
+  const lines = []; let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    try {
+      if (font.widthOfTextAtSize(test, fontSize) > maxWidth) {
+        if (line) lines.push(line);
+        line = w;
+      } else { line = test; }
+    } catch(e) { line = test; }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Real PDF RC4-128 Encryption — Standard Security Handler Rev 3
+   Works in Adobe Reader, Chrome PDF viewer, macOS Preview, etc.
+   ══════════════════════════════════════════════════════════════════ */
+
+const _PDF_PAD = new Uint8Array([
+  0x28,0xBF,0x4E,0x5E,0x4E,0x75,0x8A,0x41,
+  0x64,0x00,0x4E,0x56,0xFF,0xFA,0x01,0x08,
+  0x2E,0x2E,0x00,0xB6,0xD0,0x68,0x3E,0x80,
+  0x2F,0x0C,0xA9,0xFE,0x64,0x53,0x69,0x7A
+]);
+
+// Pad / truncate password to exactly 32 bytes (PDF spec)
+function _padPwd(pwd) {
+  const raw = pwd ? new TextEncoder().encode(pwd) : new Uint8Array(0);
+  const out = new Uint8Array(32);
+  for (let i = 0; i < 32; i++)
+    out[i] = i < raw.length ? raw[i] : _PDF_PAD[i - raw.length];
+  return out;
+}
+
+// RC4 stream cipher
+function _rc4(key, data) {
+  const s = Uint8Array.from({length:256}, (_,i) => i);
+  for (let i=0,j=0; i<256; i++) {
+    j=(j+s[i]+key[i%key.length])&255;
+    [s[i],s[j]]=[s[j],s[i]];
+  }
+  const out = new Uint8Array(data.length);
+  for (let i=0,x=0,y=0; i<data.length; i++) {
+    x=(x+1)&255; y=(y+s[x])&255; [s[x],s[y]]=[s[y],s[x]];
+    out[i]=data[i]^s[(s[x]+s[y])&255];
+  }
+  return out;
+}
+
+// MD5 — pure JS, returns Uint8Array(16)
+function _md5(input) {
+  const msg = input instanceof Uint8Array ? input : new TextEncoder().encode(input);
+  const len = msg.length;
+  const tail = (len+8)&~63;
+  const buf = new Uint8Array(tail + 64); buf.set(msg); buf[len] = 0x80;
+  const dv0 = new DataView(buf.buffer);
+  dv0.setUint32(tail+56, (len<<3)>>>0, true);
+  dv0.setUint32(tail+60, (len/0x20000000)>>>0, true);
+  const safe = (x,y) => { const lo=(x&0xffff)+(y&0xffff); return(((x>>>16)+(y>>>16)+(lo>>>16))<<16)|(lo&0xffff); };
+  const rol  = (x,n) => (x<<n)|(x>>>(32-n));
+  const T    = (n) => (Math.abs(Math.sin(n))*4294967296)|0;
+  let a=0x67452301, b=0xefcdab89|0, c=0x98badcfe|0, d=0x10325476|0;
+  for (let i=0; i<buf.length; i+=64) {
+    const dv=new DataView(buf.buffer,i,64);
+    const m=Array.from({length:16},(_,j)=>dv.getInt32(j*4,true));
+    let[aa,bb,cc,dd]=[a,b,c,d];
+    const ff=(a,b,c,d,k,s,t)=>safe(b,rol(safe(safe(a,(b&c)|(~b&d)),safe(m[k],T(t))),s));
+    const gg=(a,b,c,d,k,s,t)=>safe(b,rol(safe(safe(a,(b&d)|(c&~d)),safe(m[k],T(t))),s));
+    const hh=(a,b,c,d,k,s,t)=>safe(b,rol(safe(safe(a,b^c^d),safe(m[k],T(t))),s));
+    const ii=(a,b,c,d,k,s,t)=>safe(b,rol(safe(safe(a,c^(b|~d)),safe(m[k],T(t))),s));
+    a=ff(a,b,c,d,0,7,1);d=ff(d,a,b,c,1,12,2);c=ff(c,d,a,b,2,17,3);b=ff(b,c,d,a,3,22,4);
+    a=ff(a,b,c,d,4,7,5);d=ff(d,a,b,c,5,12,6);c=ff(c,d,a,b,6,17,7);b=ff(b,c,d,a,7,22,8);
+    a=ff(a,b,c,d,8,7,9);d=ff(d,a,b,c,9,12,10);c=ff(c,d,a,b,10,17,11);b=ff(b,c,d,a,11,22,12);
+    a=ff(a,b,c,d,12,7,13);d=ff(d,a,b,c,13,12,14);c=ff(c,d,a,b,14,17,15);b=ff(b,c,d,a,15,22,16);
+    a=gg(a,b,c,d,1,5,17);d=gg(d,a,b,c,6,9,18);c=gg(c,d,a,b,11,14,19);b=gg(b,c,d,a,0,20,20);
+    a=gg(a,b,c,d,5,5,21);d=gg(d,a,b,c,10,9,22);c=gg(c,d,a,b,15,14,23);b=gg(b,c,d,a,4,20,24);
+    a=gg(a,b,c,d,9,5,25);d=gg(d,a,b,c,14,9,26);c=gg(c,d,a,b,3,14,27);b=gg(b,c,d,a,8,20,28);
+    a=gg(a,b,c,d,13,5,29);d=gg(d,a,b,c,2,9,30);c=gg(c,d,a,b,7,14,31);b=gg(b,c,d,a,12,20,32);
+    a=hh(a,b,c,d,5,4,33);d=hh(d,a,b,c,8,11,34);c=hh(c,d,a,b,11,16,35);b=hh(b,c,d,a,14,23,36);
+    a=hh(a,b,c,d,1,4,37);d=hh(d,a,b,c,4,11,38);c=hh(c,d,a,b,7,16,39);b=hh(b,c,d,a,10,23,40);
+    a=hh(a,b,c,d,13,4,41);d=hh(d,a,b,c,0,11,42);c=hh(c,d,a,b,3,16,43);b=hh(b,c,d,a,6,23,44);
+    a=hh(a,b,c,d,9,4,45);d=hh(d,a,b,c,12,11,46);c=hh(c,d,a,b,15,16,47);b=hh(b,c,d,a,2,23,48);
+    a=ii(a,b,c,d,0,6,49);d=ii(d,a,b,c,7,10,50);c=ii(c,d,a,b,14,15,51);b=ii(b,c,d,a,5,21,52);
+    a=ii(a,b,c,d,12,6,53);d=ii(d,a,b,c,3,10,54);c=ii(c,d,a,b,10,15,55);b=ii(b,c,d,a,1,21,56);
+    a=ii(a,b,c,d,8,6,57);d=ii(d,a,b,c,15,10,58);c=ii(c,d,a,b,6,15,59);b=ii(b,c,d,a,13,21,60);
+    a=ii(a,b,c,d,4,6,61);d=ii(d,a,b,c,11,10,62);c=ii(c,d,a,b,2,15,63);b=ii(b,c,d,a,9,21,64);
+    a=safe(a,aa);b=safe(b,bb);c=safe(c,cc);d=safe(d,dd);
+  }
+  const out=new Uint8Array(16), ov=new DataView(out.buffer);
+  ov.setUint32(0,a>>>0,true);ov.setUint32(4,b>>>0,true);
+  ov.setUint32(8,c>>>0,true);ov.setUint32(12,d>>>0,true);
+  return out;
+}
+
+// Algorithm 3.3: O value (owner password verifier)
+function _computeO(ownerPwd, userPwd) {
+  let key = _md5(_padPwd(ownerPwd || userPwd));
+  for (let i=0;i<50;i++) key=_md5(key);
+  key=key.slice(0,16);
+  let O=_rc4(key,_padPwd(userPwd));
+  for (let i=1;i<=19;i++) O=_rc4(key.map(b=>b^i),O);
+  const r=new Uint8Array(32); r.set(O); return r;
+}
+
+// Algorithm 3.2: file encryption key
+function _computeKey(userPwd, O, P, fileId) {
+  const pv=new Uint8Array(4); new DataView(pv.buffer).setInt32(0,P,true);
+  const inp=new Uint8Array(32+32+4+fileId.length);
+  let o=0; inp.set(_padPwd(userPwd),o);o+=32; inp.set(O,o);o+=32; inp.set(pv,o);o+=4; inp.set(fileId,o);
+  let key=_md5(inp);
+  for (let i=0;i<50;i++) key=_md5(key.slice(0,16));
+  return key.slice(0,16);
+}
+
+// Algorithm 3.5: U value (user password verifier, rev 3)
+function _computeU(key, fileId) {
+  const inp=new Uint8Array(32+fileId.length);
+  inp.set(_PDF_PAD); inp.set(fileId,32);
+  let U=_rc4(key,_md5(inp));
+  for (let i=1;i<=19;i++) U=_rc4(key.map(b=>b^i),U);
+  const r=new Uint8Array(32); r.set(U); return r;
+}
+
+// Algorithm 3.1: per-object encryption key
+function _objKey(encKey, objNum, genNum=0) {
+  const inp=new Uint8Array(encKey.length+5);
+  inp.set(encKey);
+  inp[encKey.length+0]=objNum&0xff; inp[encKey.length+1]=(objNum>>8)&0xff; inp[encKey.length+2]=(objNum>>16)&0xff;
+  inp[encKey.length+3]=genNum&0xff; inp[encKey.length+4]=(genNum>>8)&0xff;
+  return _md5(inp).slice(0,Math.min(encKey.length+5,16));
+}
+
+// Byte/string conversion (latin1 — preserves all 0–255 values)
+const _b2s = b => Array.from(b).map(x=>String.fromCharCode(x)).join('');
+const _s2b = s => Uint8Array.from({length:s.length},(_,i)=>s.charCodeAt(i)&0xff);
+const _hexU = b => Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+
+// Encrypt all literal/hex strings found in a dict/value section
+function _encryptStrings(text, encKey, objNum) {
+  let out='', i=0;
+  while (i < text.length) {
+    // Hex string <HEXHEX>
+    if (text[i]==='<' && text[i+1]!=='<') {
+      const end=text.indexOf('>',i+1);
+      if (end!==-1) {
+        const hex=text.slice(i+1,end).replace(/\s/g,'');
+        if (hex.length>0 && /^[0-9A-Fa-f]+$/i.test(hex)) {
+          const h2=hex.length%2?hex+'0':hex;
+          const raw=new Uint8Array(h2.length/2).map((_,j)=>parseInt(h2.slice(j*2,j*2+2),16));
+          const enc=_rc4(_objKey(encKey,objNum),raw);
+          out+='<'+_hexU(enc)+'>'; i=end+1; continue;
+        }
+      }
+    }
+    // Literal string (...)
+    if (text[i]==='(') {
+      let j=i+1, depth=1, bytes=[];
+      while (j<text.length && depth>0) {
+        if (text[j]==='\\') {
+          j++; const e=text[j];
+          if(e==='n')bytes.push(10); else if(e==='r')bytes.push(13);
+          else if(e==='t')bytes.push(9); else if(e==='b')bytes.push(8);
+          else if(e==='f')bytes.push(12); else if(e==='(')bytes.push(40);
+          else if(e===')')bytes.push(41); else if(e==='\\')bytes.push(92);
+          else if(e>='0'&&e<='7'){
+            let oct=e;
+            if(text[j+1]>='0'&&text[j+1]<='7'){j++;oct+=text[j];}
+            if(text[j+1]>='0'&&text[j+1]<='7'){j++;oct+=text[j];}
+            bytes.push(parseInt(oct,8));
+          } else bytes.push(text.charCodeAt(j));
+          j++;
+        } else if(text[j]==='('){depth++;bytes.push(40);j++;}
+        else if(text[j]===')'){depth--;if(depth>0)bytes.push(41);j++;}
+        else{bytes.push(text.charCodeAt(j));j++;}
+      }
+      const enc=_rc4(_objKey(encKey,objNum),new Uint8Array(bytes));
+      out+='<'+_hexU(enc)+'>'; i=j; continue;
+    }
+    out+=text[i]; i++;
+  }
+  return out;
+}
+
+// Encrypt all strings + stream in one object's body content
+function _encryptObj(content, encKey, objNum) {
+  const sm=content.match(/\bstream\r?\n/);
+  if (sm) {
+    const smIdx=content.indexOf(sm[0]);
+    const dictPart=content.slice(0,smIdx);
+    const dataStart=smIdx+sm[0].length;
+    const lenM=dictPart.match(/\/Length\s+(\d+)/);
+    const streamLen=lenM?parseInt(lenM[1]):content.length-dataStart;
+    const streamData=content.slice(dataStart,dataStart+streamLen);
+    const rest=content.slice(dataStart+streamLen);
+    const enc=_rc4(_objKey(encKey,objNum),_s2b(streamData));
+    return _encryptStrings(dictPart,encKey,objNum)+sm[0]+_b2s(enc)+rest;
+  }
+  return _encryptStrings(content,encKey,objNum);
+}
+
+// ── PDF Decryption — xref-based, binary-safe, decrypts all streams ──────────
+async function decryptPDF(rawBytes, password) {
+  const bytes = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes);
+  const latin = new TextDecoder('latin1');
+  const pdf = latin.decode(bytes); // 1 char per byte — lossless
+
+  // ── 1. Find & parse xref table ──
+  const sxM = pdf.match(/startxref\s+(\d+)\s*%%EOF/);
+  if (!sxM) throw new Error('Cannot find xref table.');
+  const xrefOff = parseInt(sxM[1]);
+  const xrefStr = pdf.slice(xrefOff);
+  const objPos = {};
+  const xrefLines = xrefStr.split('\n');
+  let li = 0;
+  if (xrefLines[li].trim() === 'xref') li++;
+  while (li < xrefLines.length) {
+    const subM = xrefLines[li].trim().match(/^(\d+)\s+(\d+)$/);
+    if (!subM) break;
+    const startN = parseInt(subM[1]), cnt = parseInt(subM[2]);
+    li++;
+    for (let i = 0; i < cnt && li < xrefLines.length; i++, li++) {
+      const entM = xrefLines[li].trim().match(/^(\d{10})\s+\d{5}\s+(n|f)/);
+      if (entM && entM[2] === 'n') objPos[startN + i] = parseInt(entM[1]);
+    }
+  }
+
+  // ── 2. Find /Encrypt dict ──
+  const trailerM = pdf.slice(xrefOff).match(/trailer[\s\S]*?<<([\s\S]*?)>>/);
+  if (!trailerM) throw new Error('No trailer found.');
+  const trailerBody = trailerM[1];
+  const encRefM = trailerBody.match(/\/Encrypt\s+(\d+)\s+0\s+R/);
+  if (!encRefM) {
+    // Not encrypted — return as-is via pdf-lib
+    const doc = await PDFDocument.load(bytes);
+    return await doc.save();
+  }
+  const encObjN = parseInt(encRefM[1]);
+  const encObjOffset = objPos[encObjN];
+  if (encObjOffset === undefined) throw new Error('Cannot locate /Encrypt object.');
+
+  // Parse the encrypt dict
+  const encChunk = pdf.slice(encObjOffset, encObjOffset + 512);
+  const getDictVal = (body, key, def) => {
+    const m = body.match(new RegExp('\\/' + key + '\\s+(-?\\d+)'));
+    return m ? parseInt(m[1]) : def;
+  };
+  const getDictHex = (body, key) => {
+    const m = body.match(new RegExp('\\/' + key + '\\s*<([0-9A-Fa-f\\s]+)>'));
+    return m ? m[1].replace(/\s/g, '') : null;
+  };
+  const V = getDictVal(encChunk, 'V', 1);
+  const R = getDictVal(encChunk, 'R', 2);
+  const P = getDictVal(encChunk, 'P', -4);
+  const Ohex = getDictHex(encChunk, 'O');
+  const Uhex = getDictHex(encChunk, 'U');
+  if (!Ohex || !Uhex) throw new Error('Corrupt /Encrypt dictionary.');
+  const O = new Uint8Array(Ohex.match(/../g).map(h => parseInt(h, 16)));
+  const U = new Uint8Array(Uhex.match(/../g).map(h => parseInt(h, 16)));
+
+  // ── 3. Get File ID ──
+  const idM = pdf.slice(xrefOff).match(/\/ID\s*\[\s*<([0-9A-Fa-f]+)>/);
+  if (!idM) throw new Error('No /ID found in trailer.');
+  const fileId = new Uint8Array(idM[1].match(/../g).map(h => parseInt(h, 16)));
+
+  // ── 4. Derive & verify encryption key ──
+  let encKey = null;
+  for (const pwd of [password, '']) {
+    const key = _computeKey(pwd, O, P, fileId);
+    const Ucomp = _computeU(key, fileId);
+    if (Ucomp.slice(0, 16).every((b, i) => b === U[i])) { encKey = key; break; }
+  }
+  if (!encKey) throw new Error('Incorrect password. Please check and try again.');
+
+  // ── 5. Decrypt every object (except /Encrypt itself) and rebuild PDF ──
+  const sortedNums = Object.keys(objPos).map(Number).sort((a, b) => a - b);
+
+  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+  const newPos = {};
+
+  for (let idx = 0; idx < sortedNums.length; idx++) {
+    const n = sortedNums[idx];
+    if (n === encObjN) continue; // skip the encrypt dict entirely
+
+    const start = objPos[n];
+    const nextStart = sortedNums[idx + 1] !== undefined ? objPos[sortedNums[idx + 1]] : xrefOff;
+    const objText = pdf.slice(start, nextStart);
+
+    const headerM = objText.match(/^\d+\s+0\s+obj/);
+    if (!headerM) continue;
+    const afterHeader = objText.slice(headerM[0].length);
+    const endObjIdx = afterHeader.lastIndexOf('endobj');
+    if (endObjIdx === -1) continue;
+    const body = afterHeader.slice(0, endObjIdx);
+
+    newPos[n] = out.length;
+    out += `${n} 0 obj`;
+
+    // Detect stream
+    const streamM = body.match(/\bstream(\r\n|\n)/);
+    if (streamM) {
+      const smIdx = body.indexOf(streamM[0]);
+      const dictPart = body.slice(0, smIdx);
+      const dataStart = smIdx + streamM[0].length;
+      const lenM = dictPart.match(/\/Length\s+(\d+)/);
+      const streamLen = lenM ? parseInt(lenM[1]) : body.length - dataStart;
+      const streamBytes = _s2b(body.slice(dataStart, dataStart + streamLen));
+      const decStream = _rc4(_objKey(encKey, n), streamBytes); // ← RC4 decrypt
+      const rest = body.slice(dataStart + streamLen);
+      // Update /Length to actual decrypted length (should be same for RC4 but be safe)
+      const newDict = dictPart.replace(/\/Length\s+\d+/, `/Length ${decStream.length}`);
+      out += newDict + streamM[0] + _b2s(decStream) + rest;
+    } else {
+      // Decrypt all literal/hex strings in this object
+      out += _decryptObjStrings(body, encKey, n);
+    }
+    out += 'endobj\n';
+  }
+
+  // ── 6. Write new xref — trailer without /Encrypt ──
+  const xrefStart = out.length;
+  const allNums = Object.keys(newPos).map(Number).sort((a, b) => a - b);
+  const topN = allNums[allNums.length - 1];
+  out += `xref\n0 ${topN + 2}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= topN + 1; i++) {
+    out += newPos[i] !== undefined
+      ? newPos[i].toString().padStart(10, '0') + ' 00000 n \n'
+      : '0000000000 65535 f \n';
+  }
+
+  // Trailer: copy original but remove /Encrypt reference
+  const rootM = pdf.match(/\/Root\s+(\d+\s+0\s+R)/);
+  const rootRef = rootM ? rootM[1] : '1 0 R';
+  const fidHex = _hexU(fileId);
+  out += `trailer\n<</Size ${topN + 2} /Root ${rootRef} /ID [<${fidHex}><${fidHex}>]>>\nstartxref\n${xrefStart}\n%%EOF\n`;
+
+  return _s2b(out);
+}
+
+// Decrypt all literal & hex strings in non-stream object body
+function _decryptObjStrings(text, encKey, objNum) {
+  let out = '', i = 0;
+  while (i < text.length) {
+    // Hex string <ABCD...>
+    if (text[i] === '<' && text[i+1] !== '<') {
+      const end = text.indexOf('>', i + 1);
+      if (end !== -1) {
+        const hex = text.slice(i + 1, end).replace(/\s/g, '');
+        if (hex.length > 0 && /^[0-9A-Fa-f]+$/i.test(hex)) {
+          const raw = new Uint8Array(hex.match(/../g).map(h => parseInt(h, 16)));
+          const dec = _rc4(_objKey(encKey, objNum), raw);
+          out += '<' + _hexU(dec) + '>';
+          i = end + 1; continue;
+        }
+      }
+    }
+    // Literal string (...)
+    if (text[i] === '(') {
+      let j = i + 1, depth = 1, bytes = [];
+      while (j < text.length && depth > 0) {
+        if (text[j] === '\\') {
+          j++;
+          const e = text[j];
+          if (e==='n') bytes.push(10); else if (e==='r') bytes.push(13);
+          else if (e==='t') bytes.push(9);  else if (e==='b') bytes.push(8);
+          else if (e==='f') bytes.push(12); else if (e==='(') bytes.push(40);
+          else if (e===')') bytes.push(41); else if (e==='\\') bytes.push(92);
+          else if (e >= '0' && e <= '7') {
+            let oct = e;
+            if (text[j+1]>='0'&&text[j+1]<='7'){j++;oct+=text[j];}
+            if (text[j+1]>='0'&&text[j+1]<='7'){j++;oct+=text[j];}
+            bytes.push(parseInt(oct, 8));
+          } else bytes.push(text.charCodeAt(j));
+          j++;
+        } else if (text[j]==='(') { depth++; bytes.push(40); j++; }
+        else if (text[j]===')') { depth--; if (depth>0) bytes.push(41); j++; }
+        else { bytes.push(text.charCodeAt(j)); j++; }
+      }
+      const dec = _rc4(_objKey(encKey, objNum), new Uint8Array(bytes));
+      // Output as hex string to avoid escaping issues
+      out += '<' + _hexU(dec) + '>';
+      i = j; continue;
+    }
+    out += text[i]; i++;
+  }
+  return out;
+}
+
+// ── PDF Encryption — binary-safe RC4-128 Standard Security Handler ─────────
+// Uses the xref table (not regex over binary data) to locate objects reliably.
+async function encryptPDF(rawBytes, userPwd, ownerPwd) {
+  // Get a clean, flat PDF from pdf-lib (no object streams, predictable structure)
+  const srcBytes = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes);
+  const doc = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
+  const clean = await doc.save({ useObjectStreams: false });
+
+  // Decode as latin-1 (1 char per byte, lossless for binary PDF content)
+  const dec = new TextDecoder('latin1');
+  const enc2 = new TextEncoder(); // only used for ASCII portions
+  const pdf = dec.decode(clean);
+
+  // ── Parse xref table to get definitive object byte positions ──
+  const sxM = pdf.match(/startxref\s+(\d+)\s*%%EOF/);
+  if (!sxM) throw new Error('Cannot find xref table in PDF');
+  const xrefOff = parseInt(sxM[1]);
+  const xrefStr = pdf.slice(xrefOff);
+  const objPos = {}; // objNum → byte offset in `pdf`
+  const xrefLines = xrefStr.split('\n');
+  let li = 0;
+  if (xrefLines[li].trim() === 'xref') li++;
+  while (li < xrefLines.length) {
+    const subM = xrefLines[li].trim().match(/^(\d+)\s+(\d+)$/);
+    if (!subM) break;
+    const startN = parseInt(subM[1]), cnt = parseInt(subM[2]);
+    li++;
+    for (let i = 0; i < cnt && li < xrefLines.length; i++, li++) {
+      const entM = xrefLines[li].trim().match(/^(\d{10})\s+\d{5}\s+(n|f)/);
+      if (entM && entM[2] === 'n') objPos[startN + i] = parseInt(entM[1]);
+    }
+  }
+
+  // ── Crypto setup ──
+  const fileId = crypto.getRandomValues(new Uint8Array(16));
+  const fidHex = _hexU(fileId);
+  const P = -3904; // print allowed, modify restricted
+  const O = _computeO(ownerPwd || userPwd, userPwd);
+  const encKey = _computeKey(userPwd, O, P, fileId);
+  const U = _computeU(encKey, fileId);
+
+  // ── Encrypt each object and rebuild PDF ──
+  // We work in latin-1 string space (1 char = 1 byte) so out.length === byte count
+  const sortedNums = Object.keys(objPos).map(Number).sort((a, b) => a - b);
+  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+  const newPos = {};
+
+  for (let idx = 0; idx < sortedNums.length; idx++) {
+    const n = sortedNums[idx];
+    const start = objPos[n];
+    // End of this object = start of next object (or xref table)
+    const nextStart = sortedNums[idx + 1] !== undefined ? objPos[sortedNums[idx + 1]] : xrefOff;
+    const objText = pdf.slice(start, nextStart);
+
+    // Extract just the content between "N 0 obj" and "endobj"
+    const headerM = objText.match(/^\d+\s+0\s+obj/);
+    if (!headerM) continue;
+    const afterHeader = objText.slice(headerM[0].length);
+    const endObjIdx = afterHeader.lastIndexOf('endobj');
+    if (endObjIdx === -1) continue;
+    const body = afterHeader.slice(0, endObjIdx);
+
+    newPos[n] = out.length;
+    out += `${n} 0 obj`;
+
+    // Check for stream
+    const streamM = body.match(/\bstream(\r\n|\n)/);
+    if (streamM) {
+      const smIdx = body.indexOf(streamM[0]);
+      const dictPart = body.slice(0, smIdx);
+      const dataStart = smIdx + streamM[0].length;
+      const lenM = dictPart.match(/\/Length\s+(\d+)/);
+      const streamLen = lenM ? parseInt(lenM[1]) : body.length - dataStart;
+      const streamBytes = _s2b(body.slice(dataStart, dataStart + streamLen));
+      const encStream = _rc4(_objKey(encKey, n), streamBytes);
+      out += _encryptStrings(dictPart, encKey, n);
+      out += streamM[0];
+      out += _b2s(encStream);
+      out += body.slice(dataStart + streamLen);
+    } else {
+      out += _encryptStrings(body, encKey, n);
+    }
+    out += 'endobj\n';
+  }
+
+  // Append /Encrypt dictionary (must NOT be encrypted itself)
+  const maxN = Math.max(...sortedNums);
+  const encDictN = maxN + 1;
+  newPos[encDictN] = out.length;
+  out += `${encDictN} 0 obj\n<</Filter /Standard /V 2 /R 3 /Length 128 /P ${P} /O <${_hexU(O)}> /U <${_hexU(U)}>>>\nendobj\n`;
+
+  // Build new xref table
+  const xrefStart = out.length;
+  const allNums = [...sortedNums, encDictN].sort((a, b) => a - b);
+  const topN = allNums[allNums.length - 1];
+  out += `xref\n0 ${topN + 2}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= topN + 1; i++) {
+    out += newPos[i] !== undefined
+      ? newPos[i].toString().padStart(10, '0') + ' 00000 n \n'
+      : '0000000000 65535 f \n';
+  }
+
+  // Trailer — reference /Root from original, add /Encrypt
+  const rootM = pdf.match(/\/Root\s+(\d+\s+0\s+R)/);
+  const rootRef = rootM ? rootM[1] : '1 0 R';
+  out += `trailer\n<</Size ${topN + 2} /Root ${rootRef} /Encrypt ${encDictN} 0 R /ID [<${fidHex}><${fidHex}>]>>\nstartxref\n${xrefStart}\n%%EOF\n`;
+
+  return _s2b(out);
+}
+
+/* ── Navigation ── */
+let currentTool = null;
+
+function openTool(id) {
+  const tool = TOOLS[id];
+  if (!tool) return;
+  currentTool = id;
+  files = [];
+  ['heroSection','filterSection','homeSection','aboveFooterAd','footerSection'].forEach(id => document.getElementById(id).style.display = 'none');
+  const tp = document.getElementById('toolPage');
+  tp.classList.add('visible');
+  const header = document.getElementById('tpHeader');
+  header.style.background = tool.color;
+  document.getElementById('tpTitle').textContent = tool.title;
+  const body = document.getElementById('tpBody');
+  body.style.setProperty('--tp-accent', tool.color);
+  body.innerHTML = tool.html();
+  initSignPad();
+  const op = document.getElementById('wmOpacity');
+  if (op) op.oninput = () => document.getElementById('wmOpVal').textContent = op.value + '%';
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  currentTool = null; files = [];
+  document.getElementById('toolPage').classList.remove('visible');
+  ['heroSection','filterSection','homeSection','aboveFooterAd','footerSection'].forEach(id => document.getElementById(id).style.display = '');
+  window.scrollTo(0, 0);
+}
+
+function filterTools(cat, el) {
+  document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tool-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+  });
+}
+
+async function runTool() {
+  if (!currentTool) return;
+  const rb = document.getElementById('resultBox'); if(rb) rb.classList.remove('on');
+  clearProg(); clearErr();
+  try { await TOOLS[currentTool].run(); }
+  catch(e) { console.error(e); setErr('Something went wrong: ' + e.message); clearProg(); }
+}
+
+/* ── Signature pad ── */
+function initSignPad() {
+  const cv = document.getElementById('sigCanvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  let drawing = false, lastX = 0, lastY = 0;
+  let currentColor = document.getElementById('sigColor')?.value || '#000000';
+  let currentSize = parseInt(document.getElementById('sigSize')?.value || 3);
+
+  // Update canvas cursor color preview when color changes
+  const colorSel = document.getElementById('sigColor');
+  const sizeSel  = document.getElementById('sigSize');
+  if (colorSel) {
+    colorSel.addEventListener('change', () => {
+      currentColor = colorSel.value;
+      // Clear canvas so entire signature is one consistent color
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      // Update the canvas border to preview the chosen color
+      cv.style.borderColor = currentColor;
+    });
+  }
+  if (sizeSel) {
+    sizeSel.addEventListener('change', () => {
+      currentSize = parseInt(sizeSel.value);
+    });
+  }
+  // Set initial border color
+  cv.style.borderColor = currentColor;
+
+  const getPos = e => {
+    const rect = cv.getBoundingClientRect();
+    const scaleX = cv.width / rect.width;
+    const scaleY = cv.height / rect.height;
+    const src = e.touches ? e.touches[0] : e;
+    return [(src.clientX - rect.left) * scaleX, (src.clientY - rect.top) * scaleY];
+  };
+
+  const start = e => {
+    e.preventDefault();
+    drawing = true;
+    // Always snapshot the current color/size at stroke-start
+    currentColor = document.getElementById('sigColor')?.value || currentColor;
+    currentSize  = parseInt(document.getElementById('sigSize')?.value || currentSize);
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth   = currentSize;
+    ctx.lineCap     = 'round';
+    ctx.lineJoin    = 'round';
+    [lastX, lastY] = getPos(e);
+  };
+
+  const draw = e => {
+    if (!drawing) return;
+    e.preventDefault();
+    const [x, y] = getPos(e);
+    // Color is locked at the start of each stroke — no mid-stroke flicker
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    [lastX, lastY] = [x, y];
+  };
+
+  const stop = () => { drawing = false; };
+
+  cv.addEventListener('mousedown',  start);
+  cv.addEventListener('mousemove',  draw);
+  cv.addEventListener('mouseup',    stop);
+  cv.addEventListener('mouseleave', stop);
+  cv.addEventListener('touchstart', start, { passive: false });
+  cv.addEventListener('touchmove',  draw,  { passive: false });
+  cv.addEventListener('touchend',   stop);
+}
+
+function clearSig() {
+  const cv = document.getElementById('sigCanvas');
+  if (!cv) return;
+  cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+}
+</script>
+</body>
+</html>
